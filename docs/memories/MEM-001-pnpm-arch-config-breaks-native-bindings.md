@@ -3,6 +3,8 @@
 > 踩坑次数: 2 | 状态: 已固化为 RULE-002
 >
 > **TL;DR**: `supportedArchitectures` 只写 `["linux"]` 或存在 win32→linux overrides 时，Windows 本地 dev 启动即报 `Cannot find native binding`。修复：改为 `["current", "linux"]` 并删除 overrides / 绑定直接依赖。
+>
+> 另见 MEM-004（Node 版本与工具链 engines 不匹配，属同族「依赖环境」问题）。
 
 ## 踩坑记录
 

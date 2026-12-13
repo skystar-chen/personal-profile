@@ -7,6 +7,6 @@
 
 ## 项目速览
 
-- 技术栈：React 19 + TypeScript 6 + Vite 8 + Ant Design 6 + UnoCSS + React Router 7 + Zustand + ahooks；Node >= 22.12.0；pnpm
+- 技术栈：React 19 + TypeScript 6 + Vite 8 + Ant Design 6 + UnoCSS + React Router 7 + Zustand + ahooks；Node >= 22.22.1（.nvmrc 锁定具体版本）；pnpm
 - 常用命令：`pnpm dev` / `build` / `typecheck` / `lint` / `lint:style` / `format`
 - 提交：Commitlint Angular 规范；husky pre-commit / commit-msg / pre-push；CI 见 `.github/workflows/ci.yml`
