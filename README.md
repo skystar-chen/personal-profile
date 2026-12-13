@@ -1,6 +1,6 @@
-# Company Profile
+# Personal Profile
 
-A modern frontend project scaffold built with the latest tools and libraries.
+A modern personal profile website built with the latest tools and libraries.
 
 ## Tech Stack
 
