@@ -14,8 +14,12 @@ const Values = () => (
   <section id="values" className="section-py bg-white">
     <div className="container">
       <div className="text-center mb-12 sm:mb-16">
-        <span className="text-xs sm:text-sm font-semibold text-blue-600 uppercase tracking-wider">Values</span>
-        <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mt-2 mb-4">企业价值观</h2>
+        <span className="text-xs sm:text-sm font-semibold text-blue-600 uppercase tracking-wider">
+          Values
+        </span>
+        <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mt-2 mb-4">
+          企业价值观
+        </h2>
         <p className="text-sm sm:text-base text-slate-500 max-w-2xl mx-auto">
           核心价值观指引着每一位团队成员的行动与决策
         </p>
@@ -30,7 +34,9 @@ const Values = () => (
             <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex-center mx-auto mb-4">
               <span className="text-white font-bold text-lg font-heading">{value.title[0]}</span>
             </div>
-            <h3 className="font-heading text-base font-semibold text-slate-900 mb-2">{value.title}</h3>
+            <h3 className="font-heading text-base font-semibold text-slate-900 mb-2">
+              {value.title}
+            </h3>
             <p className="text-sm text-slate-500">{value.description}</p>
           </div>
         ))}

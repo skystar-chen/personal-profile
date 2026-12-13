@@ -1,5 +1,6 @@
-import { Divider } from 'antd'
 import { EnvironmentOutlined, MailOutlined, PhoneOutlined } from '@ant-design/icons'
+import { Divider } from 'antd'
+
 import policeLogo from '@/assets/police_logo.png'
 
 const quickLinks = [
@@ -16,7 +17,11 @@ const Footer = () => (
     <div className="container">
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
         <div>
-          <a href="#" className="flex items-center gap-2.5 mb-4 no-underline" aria-label="Company Profile Home">
+          <a
+            href="#"
+            className="flex items-center gap-2.5 mb-4 no-underline"
+            aria-label="Company Profile Home"
+          >
             <div className="w-9 h-9 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex-center">
               <span className="text-white font-bold text-sm font-heading">CP</span>
             </div>
@@ -46,7 +51,9 @@ const Footer = () => (
           <h4 className="text-white font-semibold mb-4 font-heading">核心服务</h4>
           <div className="space-y-2.5">
             {serviceLinks.map((s) => (
-              <div key={s} className="text-sm">{s}</div>
+              <div key={s} className="text-sm">
+                {s}
+              </div>
             ))}
           </div>
         </div>
@@ -78,13 +85,21 @@ const Footer = () => (
 
       <div className="text-center text-sm text-slate-500 mt-2">
         星星之火{' '}
-        <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noreferrer" className="text-slate-500 hover:text-white transition-colors duration-200">
+        <a
+          href="https://beian.miit.gov.cn/#/Integrated/index"
+          target="_blank"
+          rel="noreferrer"
+          className="text-slate-500 hover:text-white transition-colors duration-200"
+        >
           赣ICP备2026009725号-1
-        </a>
-        {' '}
-        <img src={policeLogo} alt="公安备案" className="inline-block h-4 align-middle" />
-        {' '}
-        <a href="https://beian.mps.gov.cn/#/query/webSearch?code=36073202360998" target="_blank" rel="noreferrer" className="text-slate-500 hover:text-white transition-colors duration-200">
+        </a>{' '}
+        <img src={policeLogo} alt="公安备案" className="inline-block h-4 align-middle" />{' '}
+        <a
+          href="https://beian.mps.gov.cn/#/query/webSearch?code=36073202360998"
+          target="_blank"
+          rel="noreferrer"
+          className="text-slate-500 hover:text-white transition-colors duration-200"
+        >
           赣公网安备36073202360998号
         </a>
       </div>

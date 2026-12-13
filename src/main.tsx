@@ -1,7 +1,8 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
 import { ConfigProvider } from 'antd'
 import zhCN from 'antd/locale/zh_CN'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+
 import App from './App'
 import 'antd/dist/reset.css'
 import 'virtual:uno.css'
@@ -11,5 +12,5 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <ConfigProvider locale={zhCN}>
       <App />
     </ConfigProvider>
-  </React.StrictMode>,
+  </React.StrictMode>
 )

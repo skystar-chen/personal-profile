@@ -1,4 +1,3 @@
-import { Card } from 'antd'
 import {
   GlobalOutlined,
   SafetyCertificateOutlined,
@@ -7,6 +6,8 @@ import {
   RocketOutlined,
   TrophyOutlined,
 } from '@ant-design/icons'
+import { Card } from 'antd'
+
 import type { ReactNode } from 'react'
 
 interface Service {
@@ -52,8 +53,12 @@ const Services = () => (
   <section id="services" className="section-py bg-slate-50/80">
     <div className="container">
       <div className="text-center mb-12 sm:mb-16">
-        <span className="text-xs sm:text-sm font-semibold text-blue-600 uppercase tracking-wider">Services</span>
-        <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mt-2 mb-4">核心服务</h2>
+        <span className="text-xs sm:text-sm font-semibold text-blue-600 uppercase tracking-wider">
+          Services
+        </span>
+        <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mt-2 mb-4">
+          核心服务
+        </h2>
         <p className="text-sm sm:text-base text-slate-500 max-w-2xl mx-auto">
           提供全方位、一站式的数字化解决方案，覆盖从咨询到交付的全流程服务
         </p>
@@ -69,7 +74,9 @@ const Services = () => (
               <div className="w-12 h-12 bg-blue-50 rounded-xl flex-center text-blue-600 text-xl mb-4 group-hover:bg-blue-600 group-hover:text-white transition-colors duration-200">
                 {service.icon}
               </div>
-              <h3 className="font-heading text-lg font-semibold text-slate-900 mb-2">{service.title}</h3>
+              <h3 className="font-heading text-lg font-semibold text-slate-900 mb-2">
+                {service.title}
+              </h3>
               <p className="text-sm text-slate-500 leading-relaxed">{service.description}</p>
             </div>
           </Card>

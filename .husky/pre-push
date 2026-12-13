@@ -1,0 +1,2 @@
+node scripts/check-node.mjs
+pnpm build

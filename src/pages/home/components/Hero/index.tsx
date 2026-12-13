@@ -1,4 +1,3 @@
-import { Button } from 'antd'
 import {
   RocketOutlined,
   TeamOutlined,
@@ -6,6 +5,7 @@ import {
   TrophyOutlined,
   ArrowRightOutlined,
 } from '@ant-design/icons'
+import { Button } from 'antd'
 
 const stats = [
   { icon: <TrophyOutlined />, value: '10+', label: '年行业经验' },
@@ -20,19 +20,28 @@ const Hero = () => (
       <div className="max-w-3xl mx-auto text-center">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-blue-50 border border-blue-100 rounded-full mb-8">
           <span className="w-2 h-2 bg-blue-500 rounded-full animate-pulse" />
-          <span className="text-xs sm:text-sm text-blue-600 font-medium">领先的数字化转型服务商</span>
+          <span className="text-xs sm:text-sm text-blue-600 font-medium">
+            领先的数字化转型服务商
+          </span>
         </div>
 
         <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 leading-tight mb-6">
           用技术创新
-          <span className="bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent"> 驱动商业未来</span>
+          <span className="bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
+            {' '}
+            驱动商业未来
+          </span>
         </h1>
         <p className="text-base sm:text-lg text-slate-500 mb-10 max-w-2xl mx-auto leading-relaxed">
           专注于数字化转型的科技公司，为企业提供全方位的技术解决方案，
           帮助客户在数字化浪潮中保持竞争优势。
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-          <Button type="primary" size="large" className="!h-12 !px-8 !text-base !font-medium !rounded-xl">
+          <Button
+            type="primary"
+            size="large"
+            className="!h-12 !px-8 !text-base !font-medium !rounded-xl"
+          >
             立即咨询 <ArrowRightOutlined />
           </Button>
           <Button

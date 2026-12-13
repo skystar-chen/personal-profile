@@ -18,8 +18,12 @@ const About = () => (
   <section id="about" className="section-py bg-white">
     <div className="container">
       <div className="text-center mb-12 sm:mb-16">
-        <span className="text-xs sm:text-sm font-semibold text-blue-600 uppercase tracking-wider">About Us</span>
-        <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mt-2 mb-4">关于我们</h2>
+        <span className="text-xs sm:text-sm font-semibold text-blue-600 uppercase tracking-wider">
+          About Us
+        </span>
+        <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mt-2 mb-4">
+          关于我们
+        </h2>
         <p className="text-sm sm:text-base text-slate-500 max-w-2xl mx-auto">
           成立于 2014 年，深耕数字化转型领域十余年，积累了丰富的行业经验与技术实力
         </p>

@@ -1,8 +1,11 @@
-import { Button } from 'antd'
 import { MailOutlined, PhoneOutlined } from '@ant-design/icons'
+import { Button } from 'antd'
 
 const CtaBanner = () => (
-  <section id="contact" className="section-py bg-gradient-to-br from-blue-600 to-blue-700 text-white">
+  <section
+    id="contact"
+    className="section-py bg-gradient-to-br from-blue-600 to-blue-700 text-white"
+  >
     <div className="container text-center">
       <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold mb-4">
         准备好开启数字化转型之旅了吗？

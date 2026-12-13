@@ -1,5 +1,5 @@
-import { Button } from 'antd'
 import { MenuOutlined, CloseOutlined } from '@ant-design/icons'
+import { Button } from 'antd'
 import { useState } from 'react'
 
 const navLinks = [
@@ -15,7 +15,11 @@ const Header = () => {
   return (
     <header className="fixed top-4 left-4 right-4 z-50 bg-white/95 backdrop-blur-lg border border-gray-200 rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.08)]">
       <div className="container h-16 flex-between">
-        <a href="#" className="flex items-center gap-2.5 no-underline" aria-label="Company Profile Home">
+        <a
+          href="#"
+          className="flex items-center gap-2.5 no-underline"
+          aria-label="Company Profile Home"
+        >
           <div className="w-9 h-9 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex-center flex-shrink-0">
             <span className="text-white font-bold text-sm font-heading">CP</span>
           </div>
@@ -35,7 +39,9 @@ const Header = () => {
         </nav>
 
         <div className="hidden md:block">
-          <Button type="primary" size="large">立即咨询</Button>
+          <Button type="primary" size="large">
+            立即咨询
+          </Button>
         </div>
 
         <button
@@ -48,7 +54,10 @@ const Header = () => {
       </div>
 
       {open && (
-        <nav className="md:hidden border-t border-gray-100 px-4 py-4 space-y-1" aria-label="Mobile navigation">
+        <nav
+          className="md:hidden border-t border-gray-100 px-4 py-4 space-y-1"
+          aria-label="Mobile navigation"
+        >
           {navLinks.map((link) => (
             <a
               key={link.href}
@@ -60,7 +69,9 @@ const Header = () => {
             </a>
           ))}
           <div className="pt-2">
-            <Button type="primary" block>立即咨询</Button>
+            <Button type="primary" block>
+              立即咨询
+            </Button>
           </div>
         </nav>
       )}

@@ -1,0 +1,4 @@
+node scripts/check-node.mjs
+pnpm exec lint-staged
+pnpm typecheck
+git diff --check --cached

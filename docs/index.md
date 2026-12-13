@@ -1,0 +1,34 @@
+# docs/index.md
+
+> 本目录是面向 AI 编码助手的知识库，采用**披露型渐进式文档**：先读本页摘要表，仅在任务命中对应触发场景时才展开阅读具体文件，节省上下文。
+>
+> **重要程度**: rules > memories。冲突时以 rules 为准。
+
+## Rules（正式规范，优先级高）
+
+来源：memories 升级（踩坑 ≥ 5 次）或用户主动申明。**必须遵守。**
+
+| 编号     | 规范             | TL;DR                                                                                                 | 触发场景                                      | 详情                                               |
+| -------- | ---------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------- |
+| RULE-001 | 备案信息保留     | 备案号/链接/公安徽标内容不可动，样式可调                                                              | 改 Footer、改版、重构页面                     | [查看](rules/RULE-001-beian-info-retention.md)     |
+| RULE-002 | 依赖平台架构配置 | supportedArchitectures 用 `["current","linux"]`；禁 overrides 映射与绑定直接依赖；lockfile 随代码提交 | 改 package.json/.npmrc/lockfile、升级原生依赖 | [查看](rules/RULE-002-dependency-arch-config.md)   |
+| RULE-003 | Git 提交与 CI    | Angular 15 类 type；husky 三钩子；CI 六步校验                                                         | 提交代码、动工程化配置                        | [查看](rules/RULE-003-git-commit-and-ci.md)        |
+| RULE-004 | 文档维护协议     | 踩坑→memories 计数；≥5 次升级 rule；主动申明直接进 rules                                              | 新增踩坑记录、沉淀规范                        | [查看](rules/RULE-004-doc-maintenance-protocol.md) |
+
+## Memories（踩坑经验，计数递增）
+
+每篇头部维护踩坑计数，每踩一次 +1；**计数超过 5 次自动升级为 rule**（见 RULE-004）。
+
+| 编号    | 主题                           | 踩坑次数 | 状态              | TL;DR                                                  | 详情                                                                 |
+| ------- | ------------------------------ | -------- | ----------------- | ------------------------------------------------------ | -------------------------------------------------------------------- |
+| MEM-001 | pnpm 平台配置弄坏原生绑定      | 2        | 已固化为 RULE-002 | 只写 `["linux"]` 或 overrides 会让 Windows dev 起不来  | [查看](memories/MEM-001-pnpm-arch-config-breaks-native-bindings.md)  |
+| MEM-002 | ESLint 10 与 import 插件不兼容 | 1        | 待观察            | eslint-plugin-import 在 ESLint 10 下崩溃，锁定 v9      | [查看](memories/MEM-002-eslint10-incompatible-with-import-plugin.md) |
+| MEM-003 | tsc -b --noEmit 报 TS6310      | 1        | 待观察            | composite 引用下禁用 `--noEmit`，typecheck 用 `tsc -b` | [查看](memories/MEM-003-tsc-build-noemit-conflict.md)                |
+
+## 维护协议（简要）
+
+1. **新踩坑**：找到对应主题的 MEM 文件（没有则新建），计数 +1 并追加带日期的记录
+2. **计数 > 5**：升级为 RULE-xxx，更新本页表格，原 MEM 保留并标注状态
+3. **主动申明规范**：直接新建 RULE 文件并登记本页
+4. 每次增删 rules/memories 后同步更新本页摘要表
+5. 完整协议见 [RULE-004](rules/RULE-004-doc-maintenance-protocol.md)
