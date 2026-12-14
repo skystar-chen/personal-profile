@@ -7,7 +7,18 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist/', 'coverage/', 'node_modules/', '.husky/'] },
+  {
+    ignores: [
+      'dist/',
+      'coverage/',
+      'node_modules/',
+      '.husky/',
+      '.agents/',
+      '.workbuddy/',
+      '.claude/',
+      'docs/',
+    ],
+  },
   {
     files: ['**/*.{js,cjs,mjs,jsx,ts,tsx}'],
     extends: [eslint.configs.recommended, ...tseslint.configs.recommended],

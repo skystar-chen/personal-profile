@@ -6,6 +6,9 @@ coverage/
 .agents/
 .claude/
 .workbuddy/
+docs/
+skills-lock.json
+*.d.ts
 pnpm-lock.yaml
 package-lock.json
 yarn.lock
