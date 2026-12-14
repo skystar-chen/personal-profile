@@ -1,23 +1,47 @@
 {
-  "version": 1,
   "skills": {
+    "design-taste-frontend": {
+      "computedHash": "b10eab0a9684cd09cf34c31ef04a3bf530a5f4404422f9c520d42372d670c7fc",
+      "skillPath": "skills/taste-skill/SKILL.md",
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
+    },
     "find-skills": {
-      "source": "vercel-labs/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/find-skills/SKILL.md",
-      "computedHash": "9e1c8b3103f92fa8092568a44fe64858de7c5c9dc65ce4bea8f168080e889cfd"
+      "source": "vercel-labs/skills",
+      "sourceType": "github"
+    },
+    "impeccable": {
+      "computedHash": "06686e14084e0c2df7ea60df1876ade6cecbeb65bec43ba0ec12cb7fd74d6500",
+      "skillPath": "plugin/skills/impeccable/SKILL.md",
+      "source": "pbakaus/impeccable",
+      "sourceType": "github"
+    },
+    "mm-hig-design": {
+      "computedHash": "92211eb3009401516155a0ea6298f0e4984734f3895d375f550f13f5c74cefb9",
+      "source": "m2kky/mm-design-systems",
+      "sourceType": "github",
+      "skillPath": "skills/mm-hig-design/SKILL.md"
+    },
+    "mm-liquid-glass-design": {
+      "computedHash": "e4149f02cdb9efeb6b7fbd621b5ef800f87e8afb65a983abe6d9c308216397d4",
+      "source": "m2kky/mm-design-systems",
+      "sourceType": "github",
+      "skillPath": "skills/mm-liquid-glass-design/SKILL.md"
     },
     "skill-creator": {
-      "source": "anthropics/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/skill-creator/SKILL.md",
-      "computedHash": "7e3c9cd74e9e2b4828527a857170e86310f2dab5ea8030a9043df2c7e6c88857"
+      "source": "anthropics/skills",
+      "sourceType": "github"
     },
     "skill-i18n": {
-      "source": "guo-yu/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skill-i18n/SKILL.md",
-      "computedHash": "7b671ecfd9ca6d5120d9d563ebb11449b705f4e2d9c9b38d92913104aa4f1eb1"
+      "source": "guo-yu/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
