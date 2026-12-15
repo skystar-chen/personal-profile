@@ -1,0 +1,37 @@
+schema: pp-spec-driven
+
+# skills 随仓库走（.agents/skills 与 .claude/skills 在项目内），换机器 clone 后无需重新 init
+skillsScope: project
+
+# 项目上下文：仅写 agent 无法从代码直接推断的约束
+context: |
+  pnpm workspace monorepo：apps/web（React 19 + Vite 8 + AntD 6 前端）、apps/server（NestJS 12 + DDD 四层后端）、packages/shared（纯类型共享包）。
+  后端领域层（domain/）零框架依赖；仓储为接口端口 + Symbol 注入，实现放 infrastructure/。
+  前端页面涉及 Footer 备案信息时，ICP 备案号、跳转链接、公安备案徽标不可删除或修改（docs/rules/RULE-001）。
+  依赖平台架构配置见 pnpm-workspace.yaml（docs/rules/RULE-002），lockfile 随代码提交。
+  代码风格：Prettier 裁决（semi=true，singleQuote，printWidth=100）；提交遵循 Angular 规范（docs/rules/RULE-003）。
+  需求开发流程：docs/rules/RULE-007 —— 所有新功能/迁移类需求先建 OpenSpec change，完成 validate 后 archive。
+
+rules:
+  proposal:
+    - 明确写出本次变更属于 web / server / shared 哪些包
+    - 说明超出范围（out of scope）的内容
+    - capability（spec）命名必须带 page- / common-{category}- 前缀，与变更名同一规则
+  specs:
+    - 使用 RFC 2119 关键词（SHALL/MUST/SHOULD）与 Given/When/Then 场景格式
+    - 领域行为需求写到 server 对应模块；涉及对外契约时同步 packages/shared 类型
+  tasks:
+    - 每项任务标注所属包（web/server/shared/root）
+    - 实现任务须包含「跑通 pnpm typecheck / lint / build」的收尾项
+
+operations:
+  apply:
+    guidance:
+      - 未经用户同意不得执行 git add / commit（docs/rules/RULE-006）
+      - apply 前强制停顿：tasks 完成后向用户展示清单，等用户明确确认后才实施代码变更
+      - archive 前强制停顿：实现完成且验证全绿后，等用户明确确认后才归档
+  archive:
+    guidance:
+      - 归档前确认 pnpm typecheck / lint / build 全绿
+      - 归档前必须获得用户明确确认，未经确认不得自动执行 archive
+      - 归档成功后，必须删除 openspec/changes 整个目录（包含 archive 子目录）——delta specs 已合并进 openspec/specs，变更目录不保留；删除动作需先向用户说明再执行

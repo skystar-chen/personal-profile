@@ -1,17 +1,17 @@
-import eslint from '@eslint/js'
-import prettier from 'eslint-config-prettier'
-import importPlugin from 'eslint-plugin-import'
-import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
-import globals from 'globals'
-import tseslint from 'typescript-eslint'
+import eslint from '@eslint/js';
+import prettier from 'eslint-config-prettier';
+import importPlugin from 'eslint-plugin-import';
+import reactHooks from 'eslint-plugin-react-hooks';
+import reactRefresh from 'eslint-plugin-react-refresh';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
     ignores: [
-      'dist/',
+      '**/dist/',
       'coverage/',
-      'node_modules/',
+      '**/node_modules/',
       '.husky/',
       '.agents/',
       '.workbuddy/',
@@ -65,4 +65,4 @@ export default tseslint.config(
     },
   },
   prettier
-)
+);

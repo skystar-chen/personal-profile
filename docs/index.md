@@ -14,6 +14,9 @@
 | RULE-002 | 依赖平台架构配置 | supportedArchitectures 用 `["current","linux"]`；禁 overrides 映射与绑定直接依赖；lockfile 随代码提交 | 改 package.json/.npmrc/lockfile、升级原生依赖 | [查看](rules/RULE-002-dependency-arch-config.md)   |
 | RULE-003 | Git 提交与 CI    | Angular 15 类 type；husky 三钩子；CI 六步校验                                                         | 提交代码、动工程化配置                        | [查看](rules/RULE-003-git-commit-and-ci.md)        |
 | RULE-004 | 文档维护协议     | 踩坑→memories 计数；≥5 次升级 rule；主动申明直接进 rules                                              | 新增踩坑记录、沉淀规范                        | [查看](rules/RULE-004-doc-maintenance-protocol.md) |
+| RULE-005 | 任务前必读规范   | 任何任务第一步 = 读 AGENTS.md → docs/index.md 摘要表；新经验必须沉淀到 docs/，不得只存私有记忆          | 任何任务开始前（无一例外）                    | [查看](rules/RULE-005-task-start-read-spec.md)     |
+| RULE-006 | 暂存需用户同意   | 未经明确同意禁止 git add / commit -a 等写入暂存区的操作；修改工作区文件不受限                           | git add / stash / 提交类操作                  | [查看](rules/RULE-006-git-staging-consent.md)      |
+| RULE-007 | OpenSpec 开发流程 | 新功能/迁移/重构一律走 openspec change 流程（proposal→specs→design→tasks→validate→archive）             | 需求开发、迁移、重构开始前                    | [查看](rules/RULE-007-openspec-workflow.md)        |
 
 ## Memories（踩坑经验，计数递增）
 
@@ -25,6 +28,7 @@
 | MEM-002 | ESLint 10 与 import 插件不兼容    | 1        | 待观察            | eslint-plugin-import 在 ESLint 10 下崩溃，锁定 v9                                           | [查看](memories/MEM-002-eslint10-incompatible-with-import-plugin.md) |
 | MEM-003 | tsc -b --noEmit 报 TS6310         | 1        | 待观察            | composite 引用下禁用 `--noEmit`，typecheck 用 `tsc -b`                                      | [查看](memories/MEM-003-tsc-build-noemit-conflict.md)                |
 | MEM-004 | Node 版本文件滞后于工具链 engines | 1        | 待观察            | 升级工具链后同步 .nvmrc/.node-version/engines，否则 CI 安装期报 ERR_PNPM_UNSUPPORTED_ENGINE | [查看](memories/MEM-004-node-version-files-lag-toolchain-engines.md) |
+| MEM-005 | monorepo 迁移搬丢 devDependencies | 1        | 待观察            | 手工重写 package.json 漏搬 commitlint 依赖，commit-msg 钩子失效；迁移后须核对原清单并实际触发钩子 | [查看](memories/MEM-005-monorepo-migration-drops-devdependencies.md) |
 
 ## 维护协议（简要）
 

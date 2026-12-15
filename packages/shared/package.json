@@ -1,0 +1,18 @@
+{
+  "name": "@personal-profile/shared",
+  "private": true,
+  "version": "1.0.0",
+  "description": "前后端共享的领域与传输类型（DTO / 枚举 / 常量）",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.0"
+  }
+}

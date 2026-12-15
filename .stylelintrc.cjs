@@ -9,4 +9,4 @@ module.exports = {
     'color-function-alias-notation': null,
     'alpha-value-notation': null,
   },
-}
+};

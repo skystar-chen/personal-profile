@@ -1,0 +1,20 @@
+packages:
+  - apps/*
+  - packages/*
+
+# 依赖构建脚本白名单（pnpm >= 10 默认阻止依赖执行 postinstall）
+onlyBuiltDependencies:
+  - esbuild
+
+# 平台架构配置：见 docs/rules/RULE-002-dependency-arch-config.md
+# （原 package.json 的 pnpm 字段在新版 pnpm 中不再读取，统一迁移到本文件）
+supportedArchitectures:
+  os:
+    - current
+    - linux
+  cpu:
+    - current
+    - x64
+  libc:
+    - current
+    - glibc

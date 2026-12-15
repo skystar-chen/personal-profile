@@ -1,0 +1,15 @@
+**/node_modules
+**/.git
+**/dist
+**/coverage
+.github
+.husky
+.vscode
+.agents
+.claude
+.workbuddy
+docs
+openspec
+apps/web/src
+apps/web/public
+apps/server/.env

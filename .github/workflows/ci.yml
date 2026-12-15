@@ -7,8 +7,44 @@ on:
     branches: [main]
 
 jobs:
-  ci:
-    name: Lint, Typecheck & Build
+  # 变更路径探测：门控 web / server 两个 job（见 docs/rules/RULE-003 与 openspec common-ci-pipeline spec）
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      web: ${{ steps.filter.outputs.web }}
+      server: ${{ steps.filter.outputs.server }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Detect changed paths
+        uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            web:
+              - 'apps/web/**'
+              - 'packages/shared/**'
+              - 'pnpm-lock.yaml'
+              - 'package.json'
+              - 'pnpm-workspace.yaml'
+              - '.nvmrc'
+              - '.npmrc'
+              - '.prettierrc.json'
+            server:
+              - 'apps/server/**'
+              - 'packages/shared/**'
+              - 'pnpm-lock.yaml'
+              - 'package.json'
+              - 'pnpm-workspace.yaml'
+              - '.nvmrc'
+              - '.npmrc'
+              - '.prettierrc.json'
+
+  # 仓库级质量门（无条件执行，秒级成本）
+  lint:
+    name: Lint & Format (repo-wide)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -33,14 +69,87 @@ jobs:
       - name: Lint (JS/TS)
         run: pnpm lint
 
-      - name: Lint (CSS)
-        run: pnpm lint:style
-
       - name: Check formatting
         run: pnpm format:check
 
+  web:
+    name: Web (typecheck / stylelint / build)
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared
+        run: pnpm --filter @personal-profile/shared build
+
       - name: Typecheck
-        run: pnpm typecheck
+        run: pnpm --filter @personal-profile/web typecheck
+
+      - name: Lint (CSS)
+        run: pnpm lint:style
 
       - name: Build
-        run: pnpm build
+        run: pnpm --filter @personal-profile/web build
+
+  server:
+    name: Server (typecheck / build / smoke)
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared
+        run: pnpm --filter @personal-profile/shared build
+
+      - name: Typecheck
+        run: pnpm --filter @personal-profile/server typecheck
+
+      - name: Build
+        run: pnpm --filter @personal-profile/server build
+
+      - name: Smoke test
+        run: |
+          node apps/server/dist/main.js &
+          SERVER_PID=$!
+          READY=""
+          for i in $(seq 1 10); do
+            if curl -sf http://localhost:3001/api/health > /dev/null; then READY=1; break; fi
+            sleep 1
+          done
+          if [ -z "$READY" ]; then
+            echo "Service failed to start within 10s"
+            kill $SERVER_PID 2>/dev/null || true
+            exit 1
+          fi
+          curl -sf http://localhost:3001/api/health > /dev/null
+          curl -sf http://localhost:3001/api/profile > /dev/null
+          echo "Smoke test passed: /api/health & /api/profile"
+          kill $SERVER_PID

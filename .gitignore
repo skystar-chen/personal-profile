@@ -27,3 +27,12 @@ Thumbs.db
 
 # TypeScript build info
 *.tsbuildinfo
+
+# TypeScript generated declarations（tsc -b 由配置文件生成，见 common-pipeline 变更）
+apps/web/vite.config.d.ts
+apps/web/uno.config.d.ts
+
+# Environment files
+.env
+.env.*
+!.env.example
