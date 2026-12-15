@@ -1,73 +1,116 @@
 # Personal Profile
 
-A modern personal profile website built with the latest tools and libraries.
+个人简介网站 —— pnpm workspace monorepo，前端 React 19 + Vite，后端 NestJS 12（DDD 分层），共享类型包贯通前后端。
 
-## Tech Stack
+## 项目结构
 
-| Package           | Version |
-| ----------------- | ------- |
-| React             | 19.2    |
-| TypeScript        | 6.0     |
-| Vite              | 8.0     |
-| Ant Design        | 6.3     |
-| @ant-design/icons | 6.2     |
-| UnoCSS            | 66.6    |
-| React Router      | 7.14    |
-| Zustand           | 5.0     |
-| ahooks            | 3.9     |
-| lodash-es         | 4.18    |
+```
+personal-profile/
+├── apps/
+│   ├── web/                  # 前端（@personal-profile/web）
+│   │   └── src/
+│   │       ├── main.tsx      # 入口
+│   │       ├── App.tsx       # 路由（BrowserRouter）
+│   │       ├── pages/home/   # 首页
+│   │       └── store/        # Zustand stores
+│   └── server/               # 后端（@personal-profile/server），NestJS + DDD 四层
+│       └── src/
+│           ├── modules/<module>/
+│           │   ├── domain/          # 实体、仓储端口（零框架依赖）
+│           │   ├── application/     # 用例层（UseCase）
+│           │   ├── infrastructure/  # 仓储实现、外部适配器
+│           │   └── interfaces/      # Controller / DTO
+│           ├── common/              # 全局过滤器等横切组件
+│           ├── modules/health/      # 健康检查
+│           └── main.ts
+├── packages/
+│   └── shared/               # 前后端共享类型（@personal-profile/shared，纯类型无运行时依赖）
+├── openspec/                 # OpenSpec 需求驱动开发（specs/ 为系统行为唯一事实来源）
+├── docs/                     # 项目规范（AGENTS.md → docs/index.md 为入口）
+└── .github/workflows/ci.yml  # CI：lint + web/server 双 job 并行（paths-filter 门控）+ server 冒烟
+```
 
-## Getting Started
+## 技术栈
+
+| 层     | 技术                                                                                                                                    |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 前端   | React 19 / TypeScript 6 / Vite 8 / Ant Design 6 / UnoCSS / React Router 7 / Zustand / ahooks                                            |
+| 后端   | NestJS 12 / @nestjs/config（环境变量）/ class-validator + ValidationPipe / nestjs-pino（结构化日志）                                    |
+| 共享   | packages/shared（纯类型包）                                                                                                             |
+| 工具链 | Node ≥ 22.22.1（.nvmrc 锁定 22.23.4）/ pnpm 10 / ESLint flat config / Stylelint / Prettier / Husky + lint-staged / Commitlint (Angular) |
+
+## 快速开始
 
 ```bash
-# Install dependencies
+# 环境要求：Node >= 22.22.1、pnpm（packageManager 字段锁定 10.6.5）
 pnpm install
 
-# Start dev server
+# 前后端并行启动（web: :5173 / server: :3001）
 pnpm dev
 
-# Type check + production build
-pnpm build
-
-# Preview production build
-pnpm preview
-
-# Type check only
-pnpm typecheck
-
-# Lint JS/TS and CSS
-pnpm lint
-pnpm lint:style
-
-# Format all files with Prettier
-pnpm format
+# 只起某一端
+pnpm dev:web
+pnpm dev:server
 ```
 
-## Engineering
+### 后端环境变量
 
-代码风格与提交规范参照 `public-product_text-overflow-processor-react` 项目：
+复制 `apps/server/.env.example` 为 `apps/server/.env`（均可选，有默认值）：
 
-| 工具                 | 用途                                                                                                |
-| -------------------- | --------------------------------------------------------------------------------------------------- |
-| Prettier             | 代码格式化（保存自动格式化，`pnpm format`）                                                         |
-| ESLint (flat config) | JS/TS 代码质量检查，含 import 顺序、React Hooks 规则                                                |
-| Stylelint            | CSS 代码检查                                                                                        |
-| Husky + lint-staged  | pre-commit 时对暂存文件自动格式化并修复 lint 问题                                                   |
-| Commitlint (Angular) | commit message 校验：`feat/fix/docs/style/refactor/perf/test/chore/revert/build/ci/types/wip/merge` |
-| Husky pre-push       | 推送前执行完整构建                                                                                  |
-| CSpell               | VSCode 拼写检查                                                                                     |
+| 变量          | 默认                | 说明                           |
+| ------------- | ------------------- | ------------------------------ |
+| `PORT`        | `3001`              | 服务端口                       |
+| `CORS_ORIGIN` | 未设置（CORS 关闭） | 跨域来源，同源反代部署无需设置 |
+| `LOG_LEVEL`   | `info`              | pino 日志级别                  |
 
-## Project Structure
+## 常用命令
+
+```bash
+pnpm build        # 全仓构建（拓扑序：shared → web / server）
+pnpm typecheck    # 全仓类型检查（递归三个包）
+pnpm lint         # ESLint（覆盖整个 monorepo）
+pnpm lint:style   # Stylelint（web 样式）
+pnpm format       # Prettier 格式化
+pnpm format:check # Prettier 校验
+
+# 单包操作
+pnpm --filter @personal-profile/server build
+pnpm --filter @personal-profile/web dev
+```
+
+## API
+
+| 端点               | 说明                                                       |
+| ------------------ | ---------------------------------------------------------- |
+| `GET /api/health`  | 健康检查：status / uptime / timestamp                      |
+| `GET /api/profile` | 个人简介数据（Controller → UseCase → 领域实体的 DDD 链路） |
+
+错误响应统一为 `{ statusCode, message, path, timestamp }`（全局异常过滤器）；日志为 pino 单行 JSON（`NODE_ENV=development` 时启用 pino-pretty 美化输出）。
+
+## 部署
+
+- **前端**：`apps/web/dist/` 为纯静态产物，任意静态托管（OSS/CDN/nginx）可跑
+- **后端**：仓库根提供 `apps/server/Dockerfile`（node:22-slim 多阶段构建）；也可用 `pnpm --filter @personal-profile/server deploy --prod --legacy <dir>` 导出仅生产依赖的独立目录后 `node dist/main.js` 运行
+- **推荐形态**：nginx 同源反代 —— `/` 走静态产物，`/api/*` 转发到 127.0.0.1:3001，同源下无需 CORS
+
+## 需求开发流程（OpenSpec）
+
+新功能、迁移、架构调整类需求必须走 spec 驱动流程（详见 `docs/rules/RULE-007-openspec-workflow.md`）：
 
 ```
-src/
-├── main.tsx          # Entry point
-├── App.tsx           # Router setup (BrowserRouter)
-├── pages/
-│   └── home/         # Home page
-├── store/            # Zustand stores
-└── assets/           # Static assets
+openspec new change <name>   # 命名：页面级 page-* / 公用级 common-{category}-*
+→ proposal → specs → design → tasks
+→ 停顿：等用户确认后才实施（apply 闸门）
+→ 实施 + 验证（typecheck / lint / build 全绿）
+→ 停顿：等用户确认后才归档（archive 闸门）
+→ openspec archive → 删除 openspec/changes 目录
 ```
+
+OpenSpec CLI 已在 devDependencies 中（`pnpm exec openspec`），skills 随仓库走（`.agents/skills/`），clone 后无需额外安装。
+
+## 规范文档
+
+面向 AI 编码助手与协作者的项目规范入口：[`AGENTS.md`](AGENTS.md) → [`docs/index.md`](docs/index.md)（rules 与 memories 索引）。
 
 ## License
 
