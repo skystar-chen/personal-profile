@@ -18,5 +18,14 @@
 
 - 样式、布局、位置可以自由调整
 - 备案号文本、对应跳转链接、公安备案图标**均不可删除、不可修改**
-- 当前位置：`src/pages/home/components/Footer/index.tsx` 底部
+- 当前位置：`apps/web/src/pages/index/_components/Footer.tsx` 底部（monorepo 迁移后）
 - 此规范同时记录于用户全局记忆，适用于用户的所有网站项目
+
+## Footer 品牌区与版权行（2026-12-19 用户申明）
+
+除备案三要素外，Footer 还必须保留以下展示内容（样式可调、文本不可删改）：
+
+| 项目     | 内容                                                           |
+| -------- | -------------------------------------------------------------- |
+| 品牌名   | `星星之火`（当前配英文副标 `SPARK OF STARS`）                  |
+| 版权行   | `Copyright © 2026 - 2027 陈星星 Personal Profile. All rights reserved` |

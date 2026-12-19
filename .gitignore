@@ -5,6 +5,9 @@ node_modules
 dist
 coverage
 
+# Server SQLite 数据目录（首次启动自动种子化生成）
+apps/server/data
+
 # Logs
 *.log
 npm-debug.log*

@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { GetProfileUseCase } from './application/get-profile.use-case';
 import { PROFILE_REPOSITORY } from './domain/profile.repository.token';
-import { InMemoryProfileRepository } from './infrastructure/in-memory-profile.repository';
+import { SqliteProfileRepository } from './infrastructure/sqlite-profile.repository';
 import { ProfileController } from './interfaces/profile.controller';
 
 /**
@@ -13,7 +13,7 @@ import { ProfileController } from './interfaces/profile.controller';
   controllers: [ProfileController],
   providers: [
     GetProfileUseCase,
-    { provide: PROFILE_REPOSITORY, useClass: InMemoryProfileRepository },
+    { provide: PROFILE_REPOSITORY, useClass: SqliteProfileRepository },
   ],
 })
 export class ProfileModule {}

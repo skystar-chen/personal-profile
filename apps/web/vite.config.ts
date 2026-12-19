@@ -7,6 +7,8 @@ import react from '@vitejs/plugin-react';
 import UnoCSS from 'unocss/vite';
 import { defineConfig } from 'vite';
 
+import { conventionalRoutesPlugin } from './vite-plugins/conventional-routes.ts';
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const removeCrossOrigin = () => ({
@@ -19,7 +21,16 @@ const removeCrossOrigin = () => ({
 
 export default defineConfig({
   base: './',
-  plugins: [react(), UnoCSS(), removeCrossOrigin()],
+  plugins: [react(), UnoCSS(), conventionalRoutesPlugin(), removeCrossOrigin()],
+  server: {
+    proxy: {
+      // 前端 /api 请求转发到 NestJS server（common-web-http-client 契约）
+      '/api': {
+        target: 'http://localhost:3001',
+        changeOrigin: true,
+      },
+    },
+  },
   build: {
     rollupOptions: {
       output: {

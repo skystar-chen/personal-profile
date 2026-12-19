@@ -4,8 +4,12 @@ import { NestFactory } from '@nestjs/core';
 import { Logger } from 'nestjs-pino';
 
 import { AppModule } from './app.module';
+import { seedDatabase } from './database/seed';
 
 async function bootstrap(): Promise<void> {
+  // 启动前种子化：建表 + 空表写入简历数据（幂等，非空跳过）
+  seedDatabase();
+
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
   const config = app.get(ConfigService);
 

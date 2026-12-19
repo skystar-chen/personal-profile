@@ -1,0 +1,35 @@
+# common-web-conventional-routes Specification
+
+## Purpose
+
+前端约定式路由（common-web-conventional-routes）：以 vite 虚拟模块按 `src/pages` 目录约定自动生成 react-router 路由配置，新增页面只需建目录、无需手写路由表；提供根路径重定向与未匹配路由兜底。
+
+## Requirements
+
+### Requirement: 目录约定生成路由
+
+构建系统 SHALL 扫描 `apps/web/src/pages` 下的一级目录，将每个包含 `index.tsx` 的目录映射为一条路由：目录名即路由 path（下划线开头目录除外），路径索引目录 `pages/index/index.tsx` 映射为根路径 `/`；生成的路由配置 SHALL 通过 vite 虚拟模块 `virtual:conventional-routes` 供 `App.tsx` 消费。
+
+#### Scenario: 现有页面生成路由
+
+- **WHEN** `src/pages/profile-home/index.tsx` 存在且执行 vite 构建
+- **THEN** 虚拟模块输出包含 `path: '/profile-home'` 的路由配置项
+
+#### Scenario: 根路径映射
+
+- **WHEN** `src/pages/index/index.tsx` 存在
+- **THEN** 虚拟模块输出包含 `path: '/'` 的路由配置项，访问网站根路径时渲染该页面
+
+#### Scenario: 无 index 文件不生成路由
+
+- **WHEN** `src/pages/demo/` 目录存在但目录内无 `index.tsx`
+- **THEN** 虚拟模块输出中不存在 path 为 `/demo` 的路由配置项
+
+### Requirement: 路由兜底
+
+应用 SHALL 将未匹配路由重定向到根路径；根路径 SHALL 渲染个人简介主页（本次变更约定 `pages/index` 渲染个人简介内容，与 `pages/profile-home` 内容一致，保证约定式路由机制可验证）。
+
+#### Scenario: 未匹配路径兜底
+
+- **WHEN** 访客访问 `/not-exist` 路径
+- **THEN** 页面重定向到根路径并渲染个人简介主页

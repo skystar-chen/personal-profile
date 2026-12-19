@@ -1,0 +1,355 @@
+/**
+ * 天蓝色主题变量（page-profile-home / 天蓝色主题契约）。
+ * 全站主色调：Hero 背景、区块强调色、导航高亮、按钮与链接均取自本色阶。
+ * 正文与背景对比度满足 WCAG AA（正文 ≥ 4.5:1）。
+ */
+
+:root {
+  /* 天蓝色阶：50 最浅 → 900 最深 */
+  --sky-50: #f0f8ff;
+  --sky-100: #dcf1ff;
+  --sky-200: #b5e3ff;
+  --sky-300: #85d3ff;
+  --sky-400: #4dbdf7;
+  --sky-500: #1ea4e8;
+  --sky-600: #0d84c7;
+  --sky-700: #0b6aa1;
+  --sky-800: #0d587f;
+  --sky-900: #0e3a54;
+
+  /* 语义别名 */
+  --color-primary: var(--sky-500);
+  --color-primary-strong: var(--sky-600);
+  --color-primary-deep: var(--sky-700);
+  --color-bg-page: #f7fbff;
+  --color-bg-card: #fff;
+  --color-text-main: #16323f;
+  --color-text-sub: #4a6572;
+  --color-border: var(--sky-200);
+
+  /* 字体栈：中文优先 */
+  --font-sans:
+    system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', roboto, sans-serif;
+}
+
+html {
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+
+  /* 固定顶栏高度（移动端 56px / 桌面端 64px）+ 视觉留白：
+     锚点滚动与 scrollIntoView 自动让出顶栏，避免标题被遮挡 */
+  scroll-padding-top: 4.5rem;
+}
+
+@media (width >= 640px) {
+  html {
+    scroll-padding-top: 5rem;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg-page);
+  color: var(--color-text-main);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 系统开启减弱动态效果时禁用平滑滚动与过渡动画（spec：prefers-reduced-motion 降级） */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== 全站可点击按钮统一样式（page-profile-home / 按钮样式） ===== */
+
+/* 按钮基线重置：去除浏览器默认边框、点击/聚焦描边、移动端点击高亮
+   （本项目所有按钮均自带完整样式定义，全局重置安全） */
+button {
+  border: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus,
+button:focus-visible,
+button:active {
+  outline: none;
+}
+
+/* 主按钮：实心天蓝，hover 提亮上浮 + 主题阴影 */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.5rem;
+  border-radius: 9999px;
+  border: none;
+  background: linear-gradient(135deg, var(--sky-500) 0%, var(--sky-600) 100%);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+  box-shadow: 0 2px 8px rgba(13, 132, 199, 0.25);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 8px 20px rgba(13, 132, 199, 0.35);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+  filter: brightness(0.96);
+}
+
+/* 次按钮：白底描边，hover 淡蓝填充 */
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--sky-200);
+  background: #fff;
+  color: var(--sky-700);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.btn-secondary:hover {
+  transform: translateY(-2px);
+  background: var(--sky-50);
+  border-color: var(--sky-400);
+  box-shadow: 0 8px 20px rgba(30, 164, 232, 0.18);
+}
+
+.btn-secondary:active {
+  transform: translateY(0);
+}
+
+/* Footer 备案链接：默认柔白，hover 天蓝 + 下划线 */
+.footer-beian-link {
+  color: rgba(255, 255, 255, 0.78);
+  transition: color 0.2s ease;
+}
+
+.footer-beian-link:hover {
+  color: var(--sky-300);
+}
+
+.footer-beian-link:hover .footer-beian-text {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Footer 星芒点缀：缓慢明暗呼吸 */
+@keyframes footer-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.85);
+  }
+
+  50% {
+    opacity: 0.8;
+    transform: scale(1.1);
+  }
+}
+
+.footer-star {
+  opacity: 0.15;
+  animation: footer-star-twinkle 5.5s ease-in-out infinite;
+}
+
+/* 系统开启减弱动态效果时停止星芒闪烁（spec：prefers-reduced-motion 降级） */
+@media (prefers-reduced-motion: reduce) {
+  .footer-star {
+    animation: none;
+    opacity: 0.4;
+  }
+}
+
+/* 毛玻璃导航项：渐变透明玻璃底（左上亮→右下淡）+ hover 增亮，激活态天蓝渐变玻璃 */
+.btn-glass-nav {
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.22) 55%,
+    rgba(181, 227, 255, 0.25) 100%
+  );
+  backdrop-filter: blur(8px);
+  color: var(--color-text-sub);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.btn-glass-nav:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.75) 0%,
+    rgba(255, 255, 255, 0.4) 55%,
+    rgba(181, 227, 255, 0.42) 100%
+  );
+  border-color: var(--sky-200);
+  color: var(--sky-700);
+  transform: translateY(-1px);
+}
+
+.btn-glass-nav.is-active {
+  background: linear-gradient(
+    135deg,
+    rgba(133, 211, 255, 0.42) 0%,
+    rgba(181, 227, 255, 0.26) 55%,
+    rgba(255, 255, 255, 0.18) 100%
+  );
+  border-color: var(--sky-300);
+  color: var(--sky-800);
+}
+
+/* 毛玻璃圆形小按钮（移动端菜单钮 / 复制钮）：白玻璃底 + 描边，无阴影 */
+.btn-glass-round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(8px);
+  color: var(--sky-700);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.btn-glass-round:hover {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: var(--sky-300);
+  transform: translateY(-1px);
+}
+
+.btn-glass-round:active {
+  transform: translateY(0);
+}
+
+/* 复制成功态：仅文字与描边提示，背景去色保持玻璃 */
+.btn-glass-round.is-copied {
+  background: rgba(255, 255, 255, 0.45);
+  border-color: var(--sky-400);
+  color: var(--sky-600);
+}
+
+/* 品牌钮（顶部「陈星星 · 前端开发工程师」）：渐变玻璃胶囊 + 星芒点缀，
+   hover 不加边框，靠光晕增强与星芒旋转表达反馈 */
+.btn-brand {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 1.25rem 0.5rem 1rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.7) 0%,
+    rgba(255, 255, 255, 0.25) 50%,
+    rgba(133, 211, 255, 0.32) 100%
+  );
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition:
+    box-shadow 0.3s ease,
+    background-color 0.3s ease,
+    transform 0.3s ease;
+}
+
+.btn-brand:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 255, 255, 0.35) 50%,
+    rgba(133, 211, 255, 0.45) 100%
+  );
+  box-shadow:
+    0 0 0 3px rgba(133, 211, 255, 0.25),
+    0 6px 18px rgba(30, 164, 232, 0.22);
+  transform: translateY(-1px);
+}
+
+.btn-brand:active {
+  transform: translateY(0);
+}
+
+/* 品牌钮姓名：天蓝渐变文字 */
+.btn-brand-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  background: linear-gradient(120deg, var(--sky-600) 0%, var(--sky-400) 60%, var(--sky-600) 100%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: var(--sky-600);
+}
+
+/* 品牌钮角色副标：另一色标记（青绿渐变，与姓名天蓝区分） */
+.btn-brand-role {
+  background: linear-gradient(120deg, #0e9f8a 0%, #2fb3a0 60%, #0c7f70 100%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #0e9f8a;
+}
+
+/* 品牌钮星芒图标：渐变描边，hover 时旋转放大 */
+.btn-brand-spark {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-right: 0.5rem;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.btn-brand:hover .btn-brand-spark {
+  transform: rotate(90deg) scale(1.15);
+}
+
+/* 路由切换加载占位 */
+.route-loading {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sky-600);
+  font-size: 0.875rem;
+}
+
+/* Hero 与下一区块衔接：由 Hero 自身的 180° 垂直渐变在 100% 处精确落到 --color-bg-page，
+   不再叠加额外的渐隐遮罩层（避免遮罩与渐变叠出横向色带/硬边） */

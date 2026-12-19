@@ -10,7 +10,7 @@
 
 | 编号     | 规范             | TL;DR                                                                                                 | 触发场景                                      | 详情                                               |
 | -------- | ---------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------- |
-| RULE-001 | 备案信息保留     | 备案号/链接/公安徽标内容不可动，样式可调                                                              | 改 Footer、改版、重构页面                     | [查看](rules/RULE-001-beian-info-retention.md)     |
+| RULE-001 | 备案信息保留     | 备案号/链接/公安徽标内容不可动，样式可调；Footer 另须保留品牌名「星星之火」与指定版权行               | 改 Footer、改版、重构页面                     | [查看](rules/RULE-001-beian-info-retention.md)     |
 | RULE-002 | 依赖平台架构配置 | supportedArchitectures 用 `["current","linux"]`；禁 overrides 映射与绑定直接依赖；lockfile 随代码提交 | 改 package.json/.npmrc/lockfile、升级原生依赖 | [查看](rules/RULE-002-dependency-arch-config.md)   |
 | RULE-003 | Git 提交与 CI    | Angular 15 类 type；husky 三钩子；CI 六步校验                                                         | 提交代码、动工程化配置                        | [查看](rules/RULE-003-git-commit-and-ci.md)        |
 | RULE-004 | 文档维护协议     | 踩坑→memories 计数；≥5 次升级 rule；主动申明直接进 rules                                              | 新增踩坑记录、沉淀规范                        | [查看](rules/RULE-004-doc-maintenance-protocol.md) |
