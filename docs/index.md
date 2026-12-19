@@ -27,7 +27,7 @@
 | MEM-001 | pnpm 平台配置弄坏原生绑定         | 2        | 已固化为 RULE-002 | 只写 `["linux"]` 或 overrides 会让 Windows dev 起不来                                       | [查看](memories/MEM-001-pnpm-arch-config-breaks-native-bindings.md)  |
 | MEM-002 | ESLint 10 与 import 插件不兼容    | 1        | 待观察            | eslint-plugin-import 在 ESLint 10 下崩溃，锁定 v9                                           | [查看](memories/MEM-002-eslint10-incompatible-with-import-plugin.md) |
 | MEM-003 | tsc -b --noEmit 报 TS6310         | 1        | 待观察            | composite 引用下禁用 `--noEmit`，typecheck 用 `tsc -b`                                      | [查看](memories/MEM-003-tsc-build-noemit-conflict.md)                |
-| MEM-004 | Node 版本文件滞后于工具链 engines | 1        | 待观察            | 升级工具链后同步 .nvmrc/.node-version/engines，否则 CI 安装期报 ERR_PNPM_UNSUPPORTED_ENGINE | [查看](memories/MEM-004-node-version-files-lag-toolchain-engines.md) |
+| MEM-004 | Node 版本文件滞后于工具链 engines | 2        | 待观察            | 升级工具链后同步 .nvmrc/.node-version/engines，否则 CI 安装期报 ERR_PNPM_UNSUPPORTED_ENGINE；部署平台须选其预装 Node 版本（EdgeOne 非预装会 Build error） | [查看](memories/MEM-004-node-version-files-lag-toolchain-engines.md) |
 | MEM-005 | monorepo 迁移搬丢 devDependencies | 1        | 待观察            | 手工重写 package.json 漏搬 commitlint 依赖，commit-msg 钩子失效；迁移后须核对原清单并实际触发钩子 | [查看](memories/MEM-005-monorepo-migration-drops-devdependencies.md) |
 
 ## 维护协议（简要）

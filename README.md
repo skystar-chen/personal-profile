@@ -32,17 +32,17 @@ personal-profile/
 
 ## 技术栈
 
-| 层     | 技术                                                                                                                                    |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| 前端   | React 19 / TypeScript 6 / Vite 8 / Ant Design 6 / UnoCSS / React Router 7 / Zustand / ahooks                                            |
-| 后端   | NestJS 12 / @nestjs/config（环境变量）/ class-validator + ValidationPipe / nestjs-pino（结构化日志）                                    |
-| 共享   | packages/shared（纯类型包）                                                                                                             |
-| 工具链 | Node ≥ 22.22.1（.nvmrc 锁定 22.23.4）/ pnpm 10 / ESLint flat config / Stylelint / Prettier / Husky + lint-staged / Commitlint (Angular) |
+| 层     | 技术                                                                                                                                                                 |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 前端   | React 19 / TypeScript 6 / Vite 8 / Ant Design 6 / UnoCSS / React Router 7 / Zustand / ahooks                                                                         |
+| 后端   | NestJS 12 / @nestjs/config（环境变量）/ class-validator + ValidationPipe / nestjs-pino（结构化日志）                                                                 |
+| 共享   | packages/shared（纯类型包）                                                                                                                                          |
+| 工具链 | Node 24.18.0（.nvmrc 锁定；下限 ≥ 22.22.1，需为 EdgeOne 预装版本）/ pnpm 10 / ESLint flat config / Stylelint / Prettier / Husky + lint-staged / Commitlint (Angular) |
 
 ## 快速开始
 
 ```bash
-# 环境要求：Node >= 22.22.1、pnpm（packageManager 字段锁定 10.6.5）
+# 环境要求：Node 24.18.0（.nvmrc；下限 >= 22.22.1）、pnpm（packageManager 字段锁定 10.6.5）
 pnpm install
 
 # 前后端并行启动（web: :5173 / server: :3001）
@@ -89,7 +89,8 @@ pnpm --filter @personal-profile/web dev
 
 ## 部署
 
-- **前端**：`apps/web/dist/` 为纯静态产物，任意静态托管（OSS/CDN/nginx）可跑
+- **前端**：`apps/web/dist/` 为纯静态产物，任意静态托管（OSS/CDN/nginx）可跑；腾讯 EdgeOne Makers 由根目录 `edgeone.json` 驱动（Node 24.18.0、只安装 shared+web、输出 `apps/web/dist`），**控制台「项目设置 → Node.js 版本」也须选 24.18.0**（平台只会切换预装版本，填非预装版本会直接 Build error，见 MEM-004）
+- **注意**：EdgeOne 仅托管前端静态产物，`/api/*` 需另行部署后端（Dockerfile）并在 EdgeOne 配置反代/重写规则指向后端域名
 - **后端**：仓库根提供 `apps/server/Dockerfile`（node:22-slim 多阶段构建）；也可用 `pnpm --filter @personal-profile/server deploy --prod --legacy <dir>` 导出仅生产依赖的独立目录后 `node dist/main.js` 运行
 - **推荐形态**：nginx 同源反代 —— `/` 走静态产物，`/api/*` 转发到 127.0.0.1:3001，同源下无需 CORS
 

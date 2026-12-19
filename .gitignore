@@ -39,3 +39,6 @@ apps/web/uno.config.d.ts
 .env
 .env.*
 !.env.example
+
+# WorkBuddy 临时工作区（.workbuddy/memory 下的项目记忆仍纳入版本管理，仅忽略 tmp）
+.workbuddy/tmp/

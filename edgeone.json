@@ -1,3 +1,6 @@
 {
-  "nodeVersion": "22.23.4"
+  "nodeVersion": "24.18.0",
+  "installCommand": "pnpm install --frozen-lockfile --filter @personal-profile/web...",
+  "buildCommand": "pnpm --filter @personal-profile/shared build && pnpm --filter @personal-profile/web build",
+  "outputDirectory": "apps/web/dist"
 }
