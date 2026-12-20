@@ -99,6 +99,26 @@ pnpm --filter @personal-profile/web dev
   - 备选：不配子域名时可直接 `API_ORIGIN=http://150.158.85.78:3001`（放行 3001 端口，明文 HTTP）
 - **同机 nginx 备选形态**：nginx 同源反代 —— `/` 走静态产物，`/api/*` 转发到 127.0.0.1:3001，同源下无需 CORS
 
+### 自动部署
+
+**后端**（`.github/workflows/deploy.yml` + `scripts/deploy-server.sh`）：
+
+- 触发：`CI` 工作流在 `main` 分支由 push 触发且成功完成后自动执行（PR 触发的 CI 不部署）
+- 路径门控：`git diff HEAD~1 HEAD` 命中 `apps/server/**`、`packages/shared/**`、`pnpm-lock.yaml`、`package.json`、`pnpm-workspace.yaml`、`.nvmrc`、`.npmrc` 才部署；仅前端或文档改动跳过部署
+- 执行：通过系统 `ssh` 登录服务器，以 `bash -s` 执行当前提交里的 `scripts/deploy-server.sh`（固定 origin 为 gh-proxy 地址 → `git pull --ff-only` → `docker build` → 重建容器 → 轮询 `/api/health` 最多 30 秒 → 失败打印容器日志并退出 → `docker image prune -f`）
+- Secrets（GitHub 仓库 Settings → Secrets and variables → Actions）：`SSH_HOST`（`150.158.85.78`）、`SSH_USER`（`root`）、`SSH_PRIVATE_KEY`（部署专用 ed25519 私钥）
+- 手动重跑：Actions 页面选择 `Deploy Server` → 对应运行记录 → Re-run jobs；也可在服务器上直接 `bash /opt/personal-profile/scripts/deploy-server.sh`
+- 服务器前提：`/opt/personal-profile` 为 git 仓库且能通过 gh-proxy 拉取代码；Docker 已安装并运行
+
+### 前端部署门控（main 分支保护）
+
+EdgeOne Makers 生产环境固定关联 `main` 且「推送即部署」（官方 API 文档明确 `AutoDeploy` 对 Production 不生效、生产分支不可修改），无法在 EdgeOne 侧关闭自动部署。通过 GitHub `main` 分支保护让「CI 全绿」成为提交进入 `main` 的前置条件，从而保证 EdgeOne 只在 CI 通过后才部署前端：
+
+- 配置：仓库管理员在本机执行一次 `gh auth login && bash scripts/setup-branch-protection.sh`（幂等，可重复执行）；或在 GitHub 仓库 Settings → Branches → Add branch protection rule 为 `main` 手动勾选等价项
+- 规则：禁止直接 push、必须经 Pull Request 合并、审批人数为 0（个人项目无法审批自己的 PR）、必需状态检查 `Lint & Format (repo-wide)` / `Web (typecheck / stylelint / build)` / `Server (typecheck / build / smoke)`、要求分支为最新、禁止强推与删除、管理员同样受限
+- 启用后的日常流程：新建 feature 分支 → push → 在 GitHub 开 PR → 等 CI 全绿 → 合并到 `main`；合并后 EdgeOne 部署前端，`Deploy Server` 按后端路径门控决定是否部署后端
+- 注意：必需状态检查名称与 `.github/workflows/ci.yml` 三个 job 的 `name` 强耦合，改 job 名时须同步改 `scripts/setup-branch-protection.sh` 并重新执行；`Web`/`Server` 按路径门控，未命中时显示 skipped，GitHub 视同通过
+
 ## 需求开发流程（OpenSpec）
 
 新功能、迁移、架构调整类需求必须走 spec 驱动流程（详见 `docs/rules/RULE-007-openspec-workflow.md`）：
