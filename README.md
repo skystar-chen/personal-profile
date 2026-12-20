@@ -90,9 +90,14 @@ pnpm --filter @personal-profile/web dev
 ## 部署
 
 - **前端**：`apps/web/dist/` 为纯静态产物，任意静态托管（OSS/CDN/nginx）可跑；腾讯 EdgeOne Makers 由根目录 `edgeone.json` 驱动（Node 24.18.0、只安装 shared+web、输出 `apps/web/dist`），**控制台「项目设置 → Node.js 版本」也须选 24.18.0**（平台只会切换预装版本，填非预装版本会直接 Build error，见 MEM-004）
-- **注意**：EdgeOne 仅托管前端静态产物，`/api/*` 需另行部署后端（Dockerfile）并在 EdgeOne 配置反代/重写规则指向后端域名
 - **后端**：仓库根提供 `apps/server/Dockerfile`（node:22-slim 多阶段构建）；也可用 `pnpm --filter @personal-profile/server deploy --prod --legacy <dir>` 导出仅生产依赖的独立目录后 `node dist/main.js` 运行
-- **推荐形态**：nginx 同源反代 —— `/` 走静态产物，`/api/*` 转发到 127.0.0.1:3001，同源下无需 CORS
+- **EdgeOne + 自建后端（当前线上形态）**：前端托管在 EdgeOne Makers（自定义域名 `www.skystarchen.cn`，已备案）；EdgeOne 仅托管静态产物，`/api/*` 由仓库根 `cloud-functions/api/[[default]].js`（EdgeOne Cloud Function）服务端反代到自建后端，浏览器只访问同源 HTTPS，无跨域问题
+  1. 后端部署在轻量应用服务器（IP `150.158.85.78`）：`docker build -f apps/server/Dockerfile -t personal-profile-server .` → `docker run -d --restart=always -p 127.0.0.1:3001:3001 personal-profile-server`（仅监听本机回环，由 nginx 对外）
+  2. 服务器 nginx 监听 80/443，`api.skystarchen.cn`（DNS A 记录指向 `150.158.85.78`）反代到 `http://127.0.0.1:3001`，用 certbot 申请免费 HTTPS 证书
+  3. EdgeOne Makers 控制台 → 项目设置 → 环境变量新增 `API_ORIGIN=https://api.skystarchen.cn`（不带末尾斜杠），保存后重新部署
+  4. 验证：`curl https://api.skystarchen.cn/api/health` 与 `curl https://www.skystarchen.cn/api/health` 均返回 200
+  - 备选：不配子域名时可直接 `API_ORIGIN=http://150.158.85.78:3001`（放行 3001 端口，明文 HTTP）
+- **同机 nginx 备选形态**：nginx 同源反代 —— `/` 走静态产物，`/api/*` 转发到 127.0.0.1:3001，同源下无需 CORS
 
 ## 需求开发流程（OpenSpec）
 
