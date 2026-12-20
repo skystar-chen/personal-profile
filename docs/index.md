@@ -29,6 +29,7 @@
 | MEM-003 | tsc -b --noEmit 报 TS6310         | 1        | 待观察            | composite 引用下禁用 `--noEmit`，typecheck 用 `tsc -b`                                      | [查看](memories/MEM-003-tsc-build-noemit-conflict.md)                |
 | MEM-004 | Node 版本文件滞后于工具链 engines | 2        | 待观察            | 升级工具链后同步 .nvmrc/.node-version/engines，否则 CI 安装期报 ERR_PNPM_UNSUPPORTED_ENGINE；部署平台须选其预装 Node 版本（EdgeOne 非预装会 Build error） | [查看](memories/MEM-004-node-version-files-lag-toolchain-engines.md) |
 | MEM-005 | monorepo 迁移搬丢 devDependencies | 1        | 待观察            | 手工重写 package.json 漏搬 commitlint 依赖，commit-msg 钩子失效；迁移后须核对原清单并实际触发钩子 | [查看](memories/MEM-005-monorepo-migration-drops-devdependencies.md) |
+| MEM-006 | shared 包 dist 过期导致 TS2305    | 1        | 待观察            | `git pull` 更新 packages/shared/src 后须 `pnpm --filter @personal-profile/shared build`，否则引用方报 no exported member | [查看](memories/MEM-006-shared-dist-stale-after-pull.md) |
 
 ## 维护协议（简要）
 

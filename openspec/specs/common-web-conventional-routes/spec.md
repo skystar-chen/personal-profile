@@ -33,3 +33,17 @@
 
 - **WHEN** 访客访问 `/not-exist` 路径
 - **THEN** 页面重定向到根路径并渲染个人简介主页
+
+### Requirement: 路由懒加载兜底
+
+约定式路由生成的页面组件以懒加载方式挂载，`App.tsx` SHALL 为每条路由包裹 `Suspense`，其 `fallback` SHALL 呈现 `RouteLoading` 全屏状态页（视觉与行为契约见 `page-profile-status-screens`）；`fallback` 不得再使用纯文本「加载中…」。
+
+#### Scenario: 路由 chunk 加载中呈现状态页
+
+- **WHEN** 访客访问任一约定式路由且页面 chunk 尚未加载完成
+- **THEN** 页面呈现 `RouteLoading` 全屏状态页而非纯文本「加载中…」
+
+#### Scenario: chunk 加载完成后呈现页面
+
+- **WHEN** 路由页面 chunk 加载完成
+- **THEN** `Suspense` 兜底替换为对应页面内容

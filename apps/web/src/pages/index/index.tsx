@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 
 import { BasicInfoSection } from './_components/BasicInfoSection';
@@ -14,6 +14,7 @@ import { SkillsSection } from './_components/SkillsSection';
 import type { ResumeProfile } from '@personal-profile/shared';
 
 import request, { type RequestError } from '@/api/request';
+import { PageError, PageLoading } from '@/components/StatusScreens';
 
 /** 页面加载阶段 */
 type LoadState =
@@ -55,18 +56,24 @@ const ProfileHomePage = () => {
     setReloadKey((key) => key + 1);
   };
 
-  if (state.phase === 'loading') {
-    return <PageLoading />;
-  }
-
-  if (state.phase === 'error') {
-    return <PageError message={state.error.message} onRetry={retry} />;
-  }
-
-  const { data } = state;
-
   return (
-    <div
+    <AnimatePresence mode="wait" initial={false}>
+      {state.phase === 'loading' && <PageLoading key="loading" />}
+
+      {state.phase === 'error' && <PageError key="error" error={state.error} onRetry={retry} />}
+
+      {state.phase === 'ready' && <ProfileContent key="ready" data={state.data} />}
+    </AnimatePresence>
+  );
+};
+
+/** 数据就绪态：九个区块完整页面（背景为页面级连续环境光） */
+function ProfileContent({ data }: { data: ResumeProfile }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.35, ease: 'easeOut' }}
       className="min-h-screen flex flex-col relative overflow-x-clip"
       style={{
         // 页面级连续环境光：多个大范围径向柔光按整页百分比分布，跨越所有区块连续过渡，
@@ -91,64 +98,7 @@ const ProfileHomePage = () => {
         <SelfEvaluationSection selfEvaluation={data.selfEvaluation} basicInfo={data.basicInfo} />
       </main>
       <Footer />
-    </div>
-  );
-};
-
-/** 首屏加载过渡动画（spec：数据加载与呈现 / 加载过渡） */
-function PageLoading() {
-  return (
-    <div
-      className="min-h-screen flex-center flex-col gap-6"
-      style={{ background: 'var(--sky-50)' }}
-    >
-      <motion.div
-        className="w-14 h-14 rounded-full border-4"
-        style={{ borderColor: 'var(--sky-200)', borderTopColor: 'var(--sky-600)' }}
-        animate={{ rotate: 360 }}
-        transition={{ repeat: Infinity, duration: 0.9, ease: 'linear' }}
-      />
-      <motion.p
-        className="text-lg tracking-wide"
-        style={{ color: 'var(--sky-700)' }}
-        animate={{ opacity: [0.4, 1, 0.4] }}
-        transition={{ repeat: Infinity, duration: 1.6 }}
-      >
-        正在加载个人简介…
-      </motion.p>
-    </div>
-  );
-}
-
-/** 请求失败错误态（spec：接口请求失败场景） */
-function PageError({ message, onRetry }: { message: string; onRetry: () => void }) {
-  return (
-    <div
-      className="min-h-screen flex-center flex-col gap-5 px-6 text-center"
-      style={{ background: 'var(--sky-50)' }}
-    >
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="rounded-2xl bg-white px-10 py-8 shadow-lg"
-      >
-        <p className="text-5xl mb-4">⚠️</p>
-        <p className="text-lg font-medium mb-2" style={{ color: 'var(--color-text-main)' }}>
-          简历数据加载失败
-        </p>
-        <p className="text-sm mb-6" style={{ color: 'var(--color-text-sub)' }}>
-          {message}
-        </p>
-        <motion.button
-          whileHover={{ scale: 1.03, y: -1 }}
-          whileTap={{ scale: 0.97 }}
-          onClick={onRetry}
-          className="btn-primary px-8"
-        >
-          重试
-        </motion.button>
-      </motion.div>
-    </div>
+    </motion.div>
   );
 }
 

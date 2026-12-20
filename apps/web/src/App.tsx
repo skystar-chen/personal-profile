@@ -2,6 +2,8 @@ import { Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { routes } from 'virtual:conventional-routes';
 
+import { RouteLoading } from '@/components/StatusScreens';
+
 /** 约定式路由：路由表由 vite 插件按 src/pages 目录约定生成（common-web-conventional-routes） */
 const App = () => {
   return (
@@ -12,7 +14,7 @@ const App = () => {
             key={route.path}
             path={route.path}
             element={
-              <Suspense fallback={<div className="route-loading">加载中…</div>}>
+              <Suspense fallback={<RouteLoading />}>
                 <route.element />
               </Suspense>
             }

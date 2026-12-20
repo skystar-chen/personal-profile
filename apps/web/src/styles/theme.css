@@ -27,6 +27,9 @@
   --color-text-sub: #4a6572;
   --color-border: var(--sky-200);
 
+  /* 错误态语义色：柔和玫红，与天蓝主色形成区分但不刺眼 */
+  --color-danger: #d4536a;
+
   /* 字体栈：中文优先 */
   --font-sans:
     system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', roboto, sans-serif;
@@ -339,16 +342,6 @@ button:active {
 
 .btn-brand:hover .btn-brand-spark {
   transform: rotate(90deg) scale(1.15);
-}
-
-/* 路由切换加载占位 */
-.route-loading {
-  min-height: 60vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--sky-600);
-  font-size: 0.875rem;
 }
 
 /* Hero 与下一区块衔接：由 Hero 自身的 180° 垂直渐变在 100% 处精确落到 --color-bg-page，
