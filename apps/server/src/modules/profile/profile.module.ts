@@ -15,5 +15,6 @@ import { ProfileController } from './interfaces/profile.controller';
     GetProfileUseCase,
     { provide: PROFILE_REPOSITORY, useClass: SqliteProfileRepository },
   ],
+  exports: [GetProfileUseCase],
 })
 export class ProfileModule {}

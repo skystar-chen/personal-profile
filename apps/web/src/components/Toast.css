@@ -1,0 +1,83 @@
+/* ===== 全局轻提示：延续全站天蓝毛玻璃质感，顶部居中悬浮 ===== */
+
+.ui-toast-host {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(calc(100vw - 32px), 440px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.ui-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 9px 16px 9px 12px;
+  border: 1px solid rgba(181, 227, 255, 0.8);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 10px 28px rgba(14, 58, 84, 0.16),
+    0 2px 6px rgba(14, 58, 84, 0.08);
+  backdrop-filter: blur(14px) saturate(1.2);
+  color: var(--color-text-main);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  animation: ui-toast-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ui-toast.is-error {
+  border-color: rgba(212, 83, 106, 0.28);
+}
+
+.ui-toast-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: rgba(30, 164, 232, 0.12);
+  color: var(--sky-700);
+}
+
+.ui-toast-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ui-toast.is-error .ui-toast-icon {
+  background: rgba(212, 83, 106, 0.12);
+  color: var(--color-danger);
+}
+
+.ui-toast.is-success .ui-toast-icon {
+  background: rgba(30, 164, 232, 0.14);
+  color: var(--sky-600);
+}
+
+.ui-toast-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

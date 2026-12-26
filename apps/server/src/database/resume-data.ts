@@ -1,17 +1,17 @@
 import type { ResumeProfile } from '@personal-profile/shared';
 
 /**
- * 陈星星简历种子数据 —— 数据源：《陈星星个人简历.pdf》。
- * 供 seed.ts 在 SQLite 表为空时写入 profile 表。
+ * 陈星星简历种子数据 —— 数据源：个人最新简历信息。
+ * 供 seed.ts 写入或同步 profile 表的默认记录（id='default'）。
  */
 export const RESUME_PROFILE: ResumeProfile = {
   basicInfo: {
     name: '陈星星',
     gender: '男',
-    age: 27,
+    age: 28,
     birthYear: '1998',
-    education: '全日制大专',
-    major: '软件技术',
+    education: '本科',
+    major: '软件工程',
     workYears: 5,
     address: '深圳市宝安区',
     hometown: '江西省赣州市兴国县',
@@ -151,20 +151,24 @@ export const RESUME_PROFILE: ResumeProfile = {
     },
   ],
   education: {
-    school: '九江职业技术学院',
-    period: '2017.09 - 2020.06',
-    major: '软件技术',
+    school: '江西理工大学',
+    period: '2023.02 - 2025.07',
+    major: '软件工程',
+    degree: '本科',
     courses: [
-      'Java 程序设计',
-      '网页设计',
-      'Android 程序开发',
-      '数据库设计',
-      '计算机网络安全',
+      'C/C++程序设计',
+      'Java语言程序设计',
       '数据结构',
-      'ssh 框架开发',
-      '软件测试',
-      'linux 操作系统',
-      '高等数学',
+      '操作系统',
+      '数据库设计',
+      '编译原理',
+      '软件工程',
+      'Android开发',
+      'Linux系统编程',
+      'Web技术与应用',
+      '算法分析与设计',
+      '工程数学',
+      '离散数学',
     ],
   },
   selfEvaluation:

@@ -36,14 +36,20 @@ Profile 仓储 SHALL 以 SQLite（better-sqlite3）实现，替换现有内存�
 
 ### Requirement: 启动自动种子化
 
-server SHALL 提供种子脚本（`apps/server/src/database/seed.ts`）：建表并在 `profile` 表为空时写入陈星星简历数据；`pnpm dev:server` 启动流程 SHALL 先执行种子脚本再启动 NestJS 应用，保证接口始终有数据可返回。
+server SHALL 提供种子脚本（`apps/server/src/database/seed.ts`）：建表；`profile` 表为空时写入陈星星简历种子数据；`profile` 表已有默认记录（`id='default'`）且与代码种子不一致时，SHALL 以代码种子覆盖更新该默认记录；内容一致时 MUST NOT 写入。`pnpm dev:server` 启动流程 SHALL 先执行种子脚本再启动 NestJS 应用，保证接口始终返回最新简历数据。
 
 #### Scenario: 空库自动种子
 
 - **WHEN** `apps/server/data/profile.db` 不存在或 `profile` 表为空时启动 server
-- **THEN** 种子脚本自动建表并写入简历数据，`GET /api/profile` 返回 200
+- **THEN** 种子脚本自动建表并写入简历种子数据，`GET /api/profile` 返回 200 与最新简历数据
 
 #### Scenario: 非空库不重复写入
 
-- **WHEN** `profile` 表已有简历记录时再次执行种子脚本
-- **THEN** 已有数据保持不变，不产生重复记录
+- **WHEN** `profile` 表已有默认记录且与代码种子数据一致时再次执行种子脚本
+- **THEN** 已有记录不被写入，`updated_at` 保持不变
+
+#### Scenario: 非空库种子变更自动同步
+
+- **WHEN** `profile` 表已有默认记录但与代码种子数据不一致时启动 server
+- **THEN** 种子脚本以代码种子覆盖该默认记录，`GET /api/profile` 返回更新后的简历数据
+- **AND** `profile` 表中其他 `id` 的记录保持不变

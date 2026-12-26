@@ -1,6 +1,6 @@
 # MEM-004: Node 版本文件与工具链 engines 要求不匹配
 
-> 踩坑次数: 2 | 状态: 待观察
+> 踩坑次数: 3 | 状态: 待观察
 >
 > **TL;DR**: 升级含原生/新 Node 特性的工具链后，必须同步检查 `.nvmrc`/`.node-version`/`package.json#engines` 是否满足全部工具的 engines 要求，否则 CI（按 nvmrc 装旧 Node）会在 `pnpm install --frozen-lockfile` 报 `ERR_PNPM_UNSUPPORTED_ENGINE`。另：若部署到托管平台（腾讯 EdgeOne），Node 版本还必须是**平台预装白名单**内的版本，否则构建期直接 `Switching error: Failed to switch to Node.js X`。
 
@@ -25,6 +25,12 @@
   2. 重写 `edgeone.json`：`nodeVersion: 24.18.0`、`installCommand: pnpm install --frozen-lockfile --filter @personal-profile/web...`（只装 shared+web，避开 server 的 better-sqlite3 原生依赖）、`buildCommand: pnpm --filter @personal-profile/shared build && pnpm --filter @personal-profile/web build`、`outputDirectory: apps/web/dist`
   3. 用 Node 24.18.0 在干净副本完整模拟 EdgeOne 流程验证通过（install / check-node / build / typecheck / lint / lint:style / server 冒烟）
   4. 根 `package.json#engines.node` 保持 `>=22.22.1`（24.18.0 满足，下限仍代表工具链真实最低要求）
+
+### 第 3 次 — 2026-12-22 17:25 左右（AI 功能安装依赖后）
+
+- **现象**: 在默认 shell（Node 22.23.4）中运行 `node -e "require('better-sqlite3')"` 报 `ERR_DLOPEN_FAILED`：`better_sqlite3.node was compiled against a different Node.js version using NODE_MODULE_VERSION 137. This version of Node.js requires NODE_MODULE_VERSION 127`。
+- **根因**: 项目 `.nvmrc` 锁定 Node 24.18.0，`pnpm install` 在 Node 24 下为 better-sqlite3 准备了 ABI 137 的原生产物；但工具 shell 默认 PATH 命中了 Node 22.23.4，版本与项目要求不一致。
+- **处理**: 执行 node/pnpm 命令前先切换 PATH 到 Node 24（`~/.nvm/versions/node/v24.19.0/bin`），后续 install、test、build、server 启动全部使用 Node 24，验证通过。
 
 ## 教训
 

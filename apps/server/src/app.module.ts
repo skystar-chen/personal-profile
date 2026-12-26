@@ -1,10 +1,15 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER } from '@nestjs/core';
+import { ScheduleModule } from '@nestjs/schedule';
 import { LoggerModule } from 'nestjs-pino';
 
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { AiCoreModule } from './modules/ai-core/ai-core.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { ChatModule } from './modules/chat/chat.module';
 import { HealthModule } from './modules/health/health.module';
+import { KnowledgeModule } from './modules/knowledge/knowledge.module';
 import { ProfileModule } from './modules/profile/profile.module';
 
 @Module({
@@ -20,11 +25,20 @@ import { ProfileModule } from './modules/profile/profile.module';
             config.get('NODE_ENV') === 'development'
               ? { target: 'pino-pretty', options: { singleLine: true } }
               : undefined,
+          redact: {
+            paths: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'],
+            censor: '[REDACTED]',
+          },
         },
       }),
     }),
+    ScheduleModule.forRoot(),
+    AiCoreModule,
     HealthModule,
     ProfileModule,
+    AuthModule,
+    KnowledgeModule,
+    ChatModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],
 })

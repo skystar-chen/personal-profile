@@ -1,5 +1,5 @@
 # ---- 构建阶段：安装依赖并编译 ----
-FROM node:22-slim AS build
+FROM node:24-slim AS build
 
 WORKDIR /repo
 
@@ -23,8 +23,8 @@ RUN pnpm --filter @personal-profile/server build
 # 导出自包含产物：pnpm v10 需 --legacy 或全局注入配置，本项目选 --legacy（见 design D7）
 RUN pnpm --filter @personal-profile/server deploy --prod --legacy /out
 
-# ---- 运行阶段：仅含生产依赖与编译产物 ----
-FROM node:22-slim AS runtime
+# ---- 运行阶段：仅含生产依赖与编译产物（不含 .env、初始密码与 data 目录）----
+FROM node:24-slim AS runtime
 
 WORKDIR /app
 
@@ -34,5 +34,6 @@ ENV NODE_ENV=production
 ENV PORT=3001
 
 EXPOSE 3001
+VOLUME ["/app/data"]
 
 CMD ["node", "dist/main.js"]
