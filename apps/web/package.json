@@ -12,15 +12,20 @@
   },
   "dependencies": {
     "@ant-design/icons": "^6.2.2",
+    "@noble/hashes": "^2.5.1",
     "@personal-profile/shared": "workspace:*",
     "ahooks": "^3.9.7",
     "antd": "^6.3.7",
     "axios": "^1.22.0",
+    "dayjs": "^1.11.23",
     "framer-motion": "^15.0.3",
+    "idb": "^8.0.4",
     "lodash-es": "^4.18.1",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
+    "react-markdown": "^10.1.0",
     "react-router-dom": "^7.14.2",
+    "remark-gfm": "^4.0.1",
     "zustand": "^5.0.12"
   },
   "devDependencies": {

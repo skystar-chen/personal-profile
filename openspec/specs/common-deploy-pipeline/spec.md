@@ -22,7 +22,7 @@
 
 ### Requirement: 按后端变更路径门控
 
-部署 job SHALL 仅在本次 CI 的变更命中后端相关路径时执行，路径范围 MUST 为：`apps/server/**`、`packages/shared/**`、`pnpm-lock.yaml`、`package.json`、`pnpm-workspace.yaml`、`.nvmrc`、`.npmrc`、`apps/server/Dockerfile`；仅前端或文档变更 MUST 跳过部署。
+部署 job SHALL 仅在本次 CI 的变更命中后端路径范围时执行，路径范围 MUST 为：`apps/server/**`、`packages/shared/**`、`pnpm-lock.yaml`、`package.json`、`pnpm-workspace.yaml`、`.nvmrc`、`.npmrc`、`apps/server/Dockerfile`、`scripts/deploy-server.sh`；仅前端或文档变更 MUST 跳过部署。
 
 #### Scenario: 仅前端变更跳过部署
 
@@ -41,12 +41,14 @@
 
 ### Requirement: 服务器部署步骤
 
-部署 SHALL 通过系统 `ssh` 连接服务器（`SSH_HOST`、`SSH_USER`、`SSH_PRIVATE_KEY` 来自 GitHub Secrets，私钥不得出现在日志中），在 `/opt/personal-profile` 目录依次执行：将 origin 固定为 `https://gh-proxy.com/https://github.com/skystar-chen/personal-profile.git`、`git pull --ff-only`、`docker build -f apps/server/Dockerfile -t personal-profile-server .`、删除旧容器、`docker run -d --name personal-profile-server --restart=always -p 127.0.0.1:3001:3001 personal-profile-server`。
+部署 SHALL 通过系统 `ssh` 连接服务器（`SSH_HOST`、`SSH_USER`、`SSH_PRIVATE_KEY` 来自 GitHub Secrets，私钥不得出现在日志中），在 `/opt/personal-profile` 目录依次执行：将 origin 固定为 `https://gh-proxy.com/https://github.com/skystar-chen/personal-profile.git`、`git pull --ff-only`、`docker build -f apps/server/Dockerfile -t personal-profile-server .`、删除旧容器、以 `personal-profile-net` 网络、`/opt/personal-profile/data:/app/data` 数据卷与 `/opt/personal-profile/apps/server/.env` 环境变量文件启动新容器并监听 `127.0.0.1:3001:3001`。
 
 #### Scenario: 正常部署流程
 
-- **WHEN** 部署 job 执行且服务器可达
-- **THEN** 服务器代码更新到最新 main 提交，镜像重建，旧容器被新容器替换，容器仅监听 `127.0.0.1:3001`
+- **WHEN** 部署 job 执行且服务器可达、`.env` 文件存在
+- **THEN** 服务器代码更新到最新 main 提交，镜像重建，旧容器被新容器替换
+- **AND** 启动命令为 `docker run -d --name personal-profile-server --restart=always --network personal-profile-net -p 127.0.0.1:3001:3001 -v /opt/personal-profile/data:/app/data --env-file /opt/personal-profile/apps/server/.env personal-profile-server`
+- **AND** 宿主机 `/opt/personal-profile/data` 下的 SQLite 文件与媒体文件在容器替换后保留
 
 #### Scenario: git 拉取失败中止部署
 
@@ -113,3 +115,63 @@
 
 - **WHEN** 本机 `gh` 已登录且有仓库管理员权限
 - **THEN** 脚本成功更新 `main` 分支保护并输出配置成功信息
+
+### Requirement: 部署前置准备
+
+部署脚本 SHALL 在 `git pull --ff-only` 之后、`docker build` 之前校验 `/opt/personal-profile/apps/server/.env` 存在，缺失时 MUST 输出缺失提示并以非 0 退出码中止且不替换现有容器；脚本 SHALL 创建 `/opt/personal-profile/data` 与 `/opt/personal-profile/data/media` 目录；脚本 SHALL 确保 Docker 网络 `personal-profile-net` 存在并启动或保持运行 `personal-profile-ollama` 容器；若 Ollama 中尚未存在 `bge-m3` 模型，脚本 SHALL 输出告警日志但不中止部署。
+
+#### Scenario: 环境变量文件缺失中止部署
+
+- **WHEN** 服务器不存在 `/opt/personal-profile/apps/server/.env`
+- **THEN** 部署脚本输出缺失提示并以非 0 退出码中止，不执行 `docker build` 且不替换现有容器
+
+#### Scenario: 首次部署准备数据目录与 Ollama 容器
+
+- **WHEN** 服务器首次执行部署脚本且 Docker 网络与 Ollama 容器尚未创建
+- **THEN** 脚本创建 `/opt/personal-profile/data` 与 `/opt/personal-profile/data/media` 目录
+- **AND** 创建 `personal-profile-net` 网络并启动 `personal-profile-ollama` 容器
+
+#### Scenario: Embedding 模型未拉取时继续部署
+
+- **WHEN** `personal-profile-ollama` 容器中不存在 `bge-m3` 模型
+- **THEN** 部署脚本输出告警日志并继续构建与启动后端容器
+- **AND** `GET /api/health` 仍返回 HTTP 200，Embedding 任务留在队列待重试
+
+### Requirement: Ollama 依赖容器
+
+服务器部署 SHALL 运行 Ollama 容器 `personal-profile-ollama`：镜像为 `ollama/ollama`，挂载宿主机数据卷到 `/root/.ollama` 以持久化模型，仅加入 `personal-profile-net` 网络，MUST NOT 向公网映射 11434 端口；后端容器 MUST 通过 `OLLAMA_BASE_URL=http://personal-profile-ollama:11434` 访问 Ollama，并在首次使用前通过 `docker exec personal-profile-ollama ollama pull bge-m3` 拉取 `bge-m3` 模型。
+
+#### Scenario: Ollama 仅内网可达
+
+- **WHEN** 部署完成后检查运行中的 `personal-profile-ollama` 容器
+- **THEN** 容器已加入 `personal-profile-net` 网络且未发布 11434 端口到宿主机公网地址
+- **AND** `personal-profile-server` 容器可通过 `http://personal-profile-ollama:11434` 访问 Ollama
+
+#### Scenario: 首次拉取 Embedding 模型
+
+- **WHEN** 运维人员在服务器执行 `docker exec personal-profile-ollama ollama pull bge-m3`
+- **THEN** 模型下载到 Ollama 数据卷，后续 Embedding 任务与 Wiki 编译可正常调用 `bge-m3`
+
+### Requirement: Nginx SSE 与上传代理配置
+
+Nginx 反向代理 `api.skystarchen.cn` MUST 为 `/api/chat/guest/stream` 与 `/api/chat/owner/stream` 设置 `proxy_buffering off`、`proxy_cache off`、`proxy_http_version 1.1`、`proxy_read_timeout 300s` 与 `proxy_send_timeout 300s`；Nginx MUST 设置 `client_max_body_size 110m` 以允许 100MB 单文件上传；Nginx MUST 透传 `Cookie`、`Set-Cookie`、`Origin`、`X-Requested-With`、`Range` 请求头与 `Content-Range` 响应头。
+
+#### Scenario: SSE 通过 Nginx 不被缓冲
+
+- **WHEN** 客户端经 `https://api.skystarchen.cn/api/chat/guest/stream` 发起流式对话
+- **THEN** Nginx 配置包含 `proxy_buffering off` 与不少于 300 秒的读超时，客户端逐段收到 `delta` 事件
+
+#### Scenario: 100MB 文件经 Nginx 上传
+
+- **WHEN** 本人经 `https://api.skystarchen.cn/api/media/upload` 上传 100MB 文件
+- **THEN** Nginx 的 `client_max_body_size` 为 110m，请求被转发到后端而不是返回 413
+
+### Requirement: 部署文档更新
+
+README MUST 记录 AI 运行时 `.env` 字段清单、首次拉取 `bge-m3` 的命令、宿主机数据目录 `/opt/personal-profile/data` 的备份说明、`https://api.skystarchen.cn` 的 Nginx SSE 与上传配置片段、`CORS_ORIGIN=https://www.skystarchen.cn` 配置要求与前端生产直连 API 域名说明。
+
+#### Scenario: 新部署可按文档完成配置
+
+- **WHEN** 运维人员按 README 的部署章节配置 `.env`、Nginx 与 Ollama
+- **THEN** 文档逐项列出环境变量名称、数据目录路径、拉取模型命令与 Nginx 指令
+- **AND** 部署后 `https://www.skystarchen.cn` 可完成本人登录与流式对话

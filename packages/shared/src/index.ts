@@ -85,7 +85,9 @@ export interface Education {
   period: string;
   /** 专业 */
   major: string;
-  /** 主修课程 */
+  /** 学历层次（如 本科） */
+  degree: string;
+  /** 主修课程（可为空数组） */
   courses: string[];
 }
 
@@ -106,3 +108,9 @@ export interface ResumeProfile {
   /** 自我评价 */
   selfEvaluation: string;
 }
+
+export * from './common';
+export * from './ai-auth';
+export * from './ai-media';
+export * from './ai-chat';
+export * from './ai-knowledge';

@@ -1,0 +1,2 @@
+export const GUEST_RATE_LIMITER = Symbol('GUEST_RATE_LIMITER');
+export const OWNER_RATE_LIMITER = Symbol('OWNER_RATE_LIMITER');

@@ -43,3 +43,28 @@
 
 - **WHEN** 开发环境下前端发起 `/api/profile` 请求
 - **THEN** 请求被 vite dev server 转发到 `http://localhost:3001/profile` 并返回数据
+
+### Requirement: AI 接口客户端与直连配置
+
+前端 SHALL 在 `src/api/ai-client.ts` 封装认证、对话、媒体与知识库手动编译请求，业务组件 MUST NOT 自行实例化 axios 或 fetch；开发环境 AI 接口 base URL MUST 为 `/api`（经 Vite dev proxy 转发），生产环境 base URL MUST 为 `https://api.skystarchen.cn/api`，并允许通过 `VITE_AI_API_BASE_URL` 覆盖；JSON 与 multipart 请求 MUST 携带 `credentials: "include"` 与 `X-Requested-With: XMLHttpRequest`；SSE 请求 MUST 使用 `fetch` 读取 `ReadableStream` 并按事件边界解析 `meta`、`delta`、`done`、`error`；现有 `src/api/request.ts` 的 `/api/profile` 请求契约保持不变；前端构建产物 MUST NOT 包含任何服务端密钥。
+
+#### Scenario: 开发环境走 Vite 代理
+
+- **WHEN** 开发环境未设置 `VITE_AI_API_BASE_URL` 并调用登录接口
+- **THEN** 请求地址为 `/api/auth/login` 并由 Vite 代理转发到 `http://localhost:3001`
+
+#### Scenario: 生产环境直连 API 域名
+
+- **WHEN** 生产构建产物执行登录请求且未设置 `VITE_AI_API_BASE_URL`
+- **THEN** 请求地址为 `https://api.skystarchen.cn/api/auth/login`
+- **AND** 请求携带 `credentials: "include"` 与 `X-Requested-With: XMLHttpRequest` 请求头
+
+#### Scenario: SSE 跨数据块解析
+
+- **WHEN** 服务端返回的 SSE 流把一个 `event: delta` 数据块拆分到两个网络分片中
+- **THEN** 客户端按事件边界拼接后只派发一次 `delta` 事件，不丢失文本且不重复派发
+
+#### Scenario: 个人简介请求保持不变
+
+- **WHEN** 个人简介页调用原有 `request.get("/profile")`
+- **THEN** 请求仍发往 `/api/profile`，响应拦截与错误类型行为保持不变

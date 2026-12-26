@@ -42,7 +42,7 @@ jobs:
             exit 0
           fi
 
-          if printf '%s\n' "$CHANGED" | grep -Eq '^(apps/server/|packages/shared/|pnpm-lock\.yaml$|package\.json$|pnpm-workspace\.yaml$|\.nvmrc$|\.npmrc$)'; then
+          if printf '%s\n' "$CHANGED" | grep -Eq '^(apps/server/|packages/shared/|scripts/deploy-server\.sh$|pnpm-lock\.yaml$|package\.json$|pnpm-workspace\.yaml$|\.nvmrc$|\.npmrc$|apps/server/Dockerfile$)'; then
             echo "deploy=true" >> "$GITHUB_OUTPUT"
           else
             echo "deploy=false" >> "$GITHUB_OUTPUT"

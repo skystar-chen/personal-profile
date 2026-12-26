@@ -5,15 +5,16 @@ import { IconChip, RevealSection, SectionTitle } from './shared';
 import type { Education } from '@personal-profile/shared';
 
 /**
- * 教育背景区块（spec：教育背景区块）：学校、时间、专业与主修课程标签。
+ * 教育背景区块（spec：教育背景区块）：学校、时间、专业与学历层次，主修课程非空时呈现标签云。
  * 视觉独立风格：横向「证书卡片」——左侧天蓝渐变竖带 + 学校/专业主信息，
  * 右侧课程标签云；与前面的毛玻璃网格卡片区分开，收束整页视觉节奏。
  */
 export function EducationSection({ education }: { education: Education }) {
+  const hasCourses = education.courses.length > 0;
   return (
     <RevealSection id="education" variant="blur" className="section-py relative overflow-hidden">
       <div className="container relative">
-        <SectionTitle title="教育背景" subtitle="学业经历与主修课程" />
+        <SectionTitle title="教育背景" subtitle="学历背景与专业方向" />
 
         <motion.div
           className="max-w-4xl mx-auto relative rounded-[1.75rem] overflow-hidden"
@@ -59,8 +60,10 @@ export function EducationSection({ education }: { education: Education }) {
           />
 
           <div className="relative pl-7 pr-6 py-7 sm:pl-10 sm:pr-9 sm:py-9">
-            {/* 顶部：学校 + 时间段 */}
-            <div className="flex items-start justify-between gap-4 flex-wrap mb-5">
+            {/* 顶部：学校 + 时间段；主修课程为空时不保留底部间距 */}
+            <div
+              className={`flex items-start justify-between gap-4 flex-wrap ${hasCourses ? 'mb-5' : ''}`}
+            >
               <div>
                 {/* 图标与学校名称同一行垂直居中；专业另起一行、与标题文字左对齐 */}
                 <div className="flex items-center gap-3">
@@ -81,7 +84,7 @@ export function EducationSection({ education }: { education: Education }) {
                     className="inline-block w-1.5 h-1.5 rounded-full"
                     style={{ background: 'var(--sky-400)' }}
                   />
-                  {education.major}
+                  {education.major} · {education.degree}
                 </p>
               </div>
 
@@ -113,60 +116,65 @@ export function EducationSection({ education }: { education: Education }) {
               </span>
             </div>
 
-            {/* 渐隐分割线 */}
-            <span
-              aria-hidden
-              className="block h-px mb-5"
-              style={{
-                background:
-                  'linear-gradient(90deg, var(--sky-300) 0%, var(--sky-200) 35%, transparent 100%)',
-              }}
-            />
-
-            {/* 主修课程：标签云 */}
-            <div className="flex items-center gap-2 mb-3.5">
-              <span
-                aria-hidden
-                className="h-3.5 w-1 rounded-full"
-                style={{ background: 'linear-gradient(180deg, var(--sky-400), var(--sky-600))' }}
-              />
-              <p
-                className="text-xs font-semibold tracking-[0.12em]"
-                style={{ color: 'var(--sky-800)' }}
-              >
-                主修课程
-              </p>
-              <span className="text-xs" style={{ color: 'var(--color-text-sub)' }}>
-                · {education.courses.length} 门
-              </span>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {education.courses.map((course, index) => (
-                <motion.span
-                  key={course}
-                  className="text-xs sm:text-[13px] px-3.5 py-1.5 rounded-full cursor-default"
+            {/* 主修课程：仅在有课程时呈现分割线、标题与标签云 */}
+            {hasCourses && (
+              <>
+                <span
+                  aria-hidden
+                  className="block h-px mb-5"
                   style={{
-                    background: 'rgba(255, 255, 255, 0.8)',
-                    border: '1px solid rgba(181, 227, 255, 0.75)',
-                    color: 'var(--sky-800)',
-                    boxShadow: '0 1px 4px rgba(14, 88, 127, 0.04)',
+                    background:
+                      'linear-gradient(90deg, var(--sky-300) 0%, var(--sky-200) 35%, transparent 100%)',
                   }}
-                  initial={{ opacity: 0, scale: 0.86, y: 8 }}
-                  whileInView={{ opacity: 1, scale: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.5 }}
-                  transition={{ duration: 0.32, delay: index * 0.04, ease: 'easeOut' }}
-                  whileHover={{
-                    scale: 1.06,
-                    backgroundColor: 'var(--sky-100)',
-                    borderColor: 'var(--sky-400)',
-                    color: 'var(--sky-700)',
-                  }}
-                >
-                  {course}
-                </motion.span>
-              ))}
-            </div>
+                />
+
+                <div className="flex items-center gap-2 mb-3.5">
+                  <span
+                    aria-hidden
+                    className="h-3.5 w-1 rounded-full"
+                    style={{
+                      background: 'linear-gradient(180deg, var(--sky-400), var(--sky-600))',
+                    }}
+                  />
+                  <p
+                    className="text-xs font-semibold tracking-[0.12em]"
+                    style={{ color: 'var(--sky-800)' }}
+                  >
+                    主修课程
+                  </p>
+                  <span className="text-xs" style={{ color: 'var(--color-text-sub)' }}>
+                    · {education.courses.length} 门
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {education.courses.map((course, index) => (
+                    <motion.span
+                      key={course}
+                      className="text-xs sm:text-[13px] px-3.5 py-1.5 rounded-full cursor-default"
+                      style={{
+                        background: 'rgba(255, 255, 255, 0.8)',
+                        border: '1px solid rgba(181, 227, 255, 0.75)',
+                        color: 'var(--sky-800)',
+                        boxShadow: '0 1px 4px rgba(14, 88, 127, 0.04)',
+                      }}
+                      initial={{ opacity: 0, scale: 0.86, y: 8 }}
+                      whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.5 }}
+                      transition={{ duration: 0.32, delay: index * 0.04, ease: 'easeOut' }}
+                      whileHover={{
+                        scale: 1.06,
+                        backgroundColor: 'var(--sky-100)',
+                        borderColor: 'var(--sky-400)',
+                        color: 'var(--sky-700)',
+                      }}
+                    >
+                      {course}
+                    </motion.span>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         </motion.div>
       </div>

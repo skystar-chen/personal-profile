@@ -8,12 +8,17 @@
 
 ### Requirement: 流水线并行 job 结构
 
-CI SHALL 由三个并行 job 组成：`lint`（仓库级 ESLint、format:check、check-node）、`web`（web typecheck、stylelint、web 构建）、`server`（server typecheck、构建、冒烟测试）；三个 job MUST 互不依赖、并行调度。
+CI SHALL 由三个并行 job 组成：`lint`（仓库级 ESLint、format:check、check-node）、`web`（web typecheck、stylelint、web 构建）、`server`（server typecheck、单元测试、构建、冒烟测试）；三个 job MUST 互不依赖、并行调度。
 
 #### Scenario: 全量变更触发
 
 - **WHEN** 包含根级配置文件与前后端代码的提交进入流水线
 - **THEN** lint、web、server 三个 job 全部执行且互为并行
+
+#### Scenario: server job 执行单元测试
+
+- **WHEN** 提交命中 server 范围并触发 server job
+- **THEN** server job 在 typecheck 之后执行单元测试，测试通过后继续构建与冒烟测试
 
 ### Requirement: 按变更路径条件执行
 
@@ -47,3 +52,18 @@ CI SHALL 由三个并行 job 组成：`lint`（仓库级 ESLint、format:check�
 
 - **WHEN** 编译产物启动失败或任一端点未返回 200
 - **THEN** 冒烟步骤以非零退出码失败，server job 标记失败
+
+### Requirement: server 单元测试
+
+`server` job SHALL 在 typecheck 之后、构建之前执行 `pnpm --filter @personal-profile/server test` 运行 Vitest 单元测试；测试 MUST 覆盖 RRF 融合排序、文本切块边界、scrypt 密码哈希校验、游客门禁固定拒绝文案与 Wiki 脏数据跳过判定；任一测试失败 MUST 使 server job 失败并阻止自动部署。
+
+#### Scenario: 单元测试全部通过
+
+- **WHEN** server job 执行 `pnpm --filter @personal-profile/server test`
+- **THEN** 全部测试用例通过并以退出码 0 结束，job 继续执行构建与冒烟步骤
+
+#### Scenario: 单元测试存在失败
+
+- **WHEN** RRF 融合或游客门禁测试用例断言失败
+- **THEN** 测试命令以非 0 退出码结束，server job 标记失败
+- **AND** 依赖该 CI 结果的部署工作流不执行

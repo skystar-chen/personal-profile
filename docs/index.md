@@ -17,6 +17,7 @@
 | RULE-005 | 任务前必读规范   | 任何任务第一步 = 读 AGENTS.md → docs/index.md 摘要表；新经验必须沉淀到 docs/，不得只存私有记忆          | 任何任务开始前（无一例外）                    | [查看](rules/RULE-005-task-start-read-spec.md)     |
 | RULE-006 | 暂存需用户同意   | 未经明确同意禁止 git add / commit -a 等写入暂存区的操作；修改工作区文件不受限                           | git add / stash / 提交类操作                  | [查看](rules/RULE-006-git-staging-consent.md)      |
 | RULE-007 | OpenSpec 开发流程 | 新功能/迁移/重构一律走 openspec change 流程（proposal→specs→design→tasks→validate→archive）             | 需求开发、迁移、重构开始前                    | [查看](rules/RULE-007-openspec-workflow.md)        |
+| RULE-008 | 样式优先 UnoCSS  | 前端样式优先写 UnoCSS 原子类/属性化/shortcuts；禁止新增独立组件 CSS 或往整页大 CSS 追加新样式           | 新增组件、改样式、调页面布局                  | [查看](rules/RULE-008-prefer-unocss-over-css-files.md) |
 
 ## Memories（踩坑经验，计数递增）
 
@@ -31,6 +32,10 @@
 | MEM-005 | monorepo 迁移搬丢 devDependencies | 1        | 待观察            | 手工重写 package.json 漏搬 commitlint 依赖，commit-msg 钩子失效；迁移后须核对原清单并实际触发钩子 | [查看](memories/MEM-005-monorepo-migration-drops-devdependencies.md) |
 | MEM-006 | shared 包 dist 过期导致 TS2305    | 1        | 待观察            | `git pull` 更新 packages/shared/src 后须 `pnpm --filter @personal-profile/shared build`，否则引用方报 no exported member | [查看](memories/MEM-006-shared-dist-stale-after-pull.md) |
 | MEM-007 | framer height 动画回滚滚动       | 1        | 待观察            | `height: 0 ↔ auto` 测量会 `scrollTo(0, suspendedScrollY)` 抵消同次交互的平滑滚动；折叠动画改用 CSS grid `0fr→1fr` | [查看](memories/MEM-007-framer-height-animation-resets-scroll.md) |
+| MEM-008 | Vite dev 消费 shared CJS 运行时常量 | 1        | 待观察            | web 运行时 import shared 常量时需在 `vite.config.ts` 配置 `optimizeDeps.include: ['@personal-profile/shared']`，否则开发环境白屏报 no exported member | [查看](memories/MEM-008-vite-dev-shared-cjs-runtime-export-missing.md) |
+| MEM-009 | React Hooks lint 禁止 effect 内同步 setState | 1 | 待观察 | `react-hooks/set-state-in-effect` 报错；缓存/loading 状态改渲染期派生，effect 只在异步回调 setState | [查看](memories/MEM-009-react-hooks-no-sync-set-state-in-effect.md) |
+| MEM-010 | ReactMarkdown 内联 components 重挂 | 1 | 待观察 | `components` 每次渲染新建内联组件会卸载重挂，媒体暂停重载/滚动抖动；`useMemo` 稳定映射 + `memo`/`useCallback` | [查看](memories/MEM-010-react-markdown-inline-components-remount-on-rerender.md) |
+| MEM-011 | Node 24 自定义 lookup 需支持 all=true | 1 | 待观察 | `autoSelectFamily` 以 `options.all=true` 调用 lookup 并期待地址数组；只回单地址会报 `ERR_INVALID_IP_ADDRESS: Invalid IP address: undefined`，`fetch_url` 全部失败 | [查看](memories/MEM-011-node24-lookup-all-autoselectfamily.md) |
 
 ## 维护协议（简要）
 

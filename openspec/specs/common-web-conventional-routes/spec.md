@@ -12,13 +12,13 @@
 
 #### Scenario: 现有页面生成路由
 
-- **WHEN** `src/pages/profile-home/index.tsx` 存在且执行 vite 构建
-- **THEN** 虚拟模块输出包含 `path: '/profile-home'` 的路由配置项
+- **WHEN** `src/pages/profile/index.tsx` 存在且执行 vite 构建
+- **THEN** 虚拟模块输出包含 `path: '/profile'` 的路由配置项
 
 #### Scenario: 根路径映射
 
 - **WHEN** `src/pages/index/index.tsx` 存在
-- **THEN** 虚拟模块输出包含 `path: '/'` 的路由配置项，访问网站根路径时渲染该页面
+- **THEN** 虚拟模块输出包含 `path: '/'` 的路由配置项，访问网站根路径时渲染 AI 对话页
 
 #### Scenario: 无 index 文件不生成路由
 
@@ -27,12 +27,17 @@
 
 ### Requirement: 路由兜底
 
-应用 SHALL 将未匹配路由重定向到根路径；根路径 SHALL 渲染个人简介主页（本次变更约定 `pages/index` 渲染个人简介内容，与 `pages/profile-home` 内容一致，保证约定式路由机制可验证）。
+应用 SHALL 将未匹配路由重定向到根路径；根路径 SHALL 渲染 AI 对话页（`pages/index`）；`/profile` SHALL 渲染个人简介页（`pages/profile`），页面业务逻辑与原有九区块、Footer 备案信息保持一致。
 
 #### Scenario: 未匹配路径兜底
 
 - **WHEN** 访客访问 `/not-exist` 路径
-- **THEN** 页面重定向到根路径并渲染个人简介主页
+- **THEN** 页面重定向到根路径并渲染 AI 对话页
+
+#### Scenario: 个人简介页面路径
+
+- **WHEN** 访客访问 `/profile` 路径
+- **THEN** 页面渲染个人简介页内容，包含九个区块与 Footer 备案信息
 
 ### Requirement: 路由懒加载兜底
 

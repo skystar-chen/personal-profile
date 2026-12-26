@@ -11,6 +11,12 @@
 - 任何任务第一步：读 AGENTS.md → docs/index.md 摘要表；命中触发场景再展开全文。
 - 新规范/新踩坑必须按 RULE-004 沉淀到 docs/rules 或 docs/memories 并登记索引表，不得只写入 WorkBuddy 私有记忆。
 
+## 强制规范：前端样式优先 UnoCSS
+
+- 新增组件或修改样式优先写 UnoCSS 原子类 / 属性化写法 / `uno.config.ts` shortcuts（主题色用 `sky-*`）；禁止为单个组件新增独立 `.css` 文件，也禁止往 `pages/index/index.css`、`pages/profile/index.css` 追加新组件样式。
+- 仅复杂伪元素、keyframes、`@supports`、第三方覆盖等 UnoCSS 无法表达的场景可在组件同级独立 CSS 中写，并注释原因。
+- 正式规范见 docs/rules/RULE-008-prefer-unocss-over-css-files.md。
+
 ## 强制规范：备案信息保留
 
 - 任何涉及页面底部（Footer）的变更，**必须保留备案信息内容**：ICP 备案「赣ICP备2026009725号-1」（链接 https://beian.miit.gov.cn/#/Integrated/index）与公安备案「赣公网安备36073202360998号」（链接 https://beian.mps.gov.cn/#/query/webSearch?code=36073202360998）及公安备案徽标（src/assets/police_logo.png）。
@@ -22,6 +28,7 @@
 - 2026-12-13：项目由「company-profile（公司介绍脚手架）」改名为「personal-profile」，定位改为个人简介网站。
 - 注意：目录文件夹名曾是 `E:\github_projects\company-profile`，仅项目内名称已改。用户后续想做成个人简介网站。
 - 2026-12-15：迁移为 pnpm workspace monorepo 并新增 NestJS 后端（用户确认采用方案 A）：`apps/web`（前端整体迁入）、`apps/server`（NestJS 12 + DDD 四层）、`packages/shared`（共享类型，CJS 编译产物，server 已消费、web 待接入）。根 package.json 只留编排脚本与工程化配置；原 `pnpm` 字段配置（onlyBuiltDependencies / supportedArchitectures）迁移到 pnpm-workspace.yaml（新版 pnpm 不再读取 package.json 内 pnpm 字段）。
+- 2026-12-22：AI 知识库 + 长期记忆 Agent 已按 OpenSpec change `common-ai-knowledge-agent` 在分支 `feat/ai-knowledge-agent` 实施完成（73 项任务，待归档）。`/` 为 AI 对话页，`/profile` 为个人简介页；生产 AI/认证/媒体直连 `https://api.skystarchen.cn/api`（CORS 凭证 + HttpOnly `pp_session`），`/api/profile` 保持 EdgeOne 同源 GET 代理；新建 `data/ai.db`（sqlite-vec + FTS5 RRF + 轻量图谱 + DeepSeek Wiki），Embedding 用服务器 Ollama `bge-m3`（4 核 4GB）；上传单文件 ≤100MB、批量 ≤5；游客纯文本、IndexedDB 本地历史、服务端门禁固定回复「只能沟通与我有关的内容哟~」；本人录入默认公开，首版图片/音视频只做元数据索引与播放。部署需在服务器配置 `apps/server/.env`、拉取 `bge-m3` 并更新 Nginx（SSE 关闭缓冲 + 110m 上传，见 README）；未执行 git add/commit。
 
 ## 技术栈
 

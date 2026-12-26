@@ -132,6 +132,9 @@ jobs:
       - name: Typecheck
         run: pnpm --filter @personal-profile/server typecheck
 
+      - name: Unit tests
+        run: pnpm --filter @personal-profile/server test
+
       - name: Build
         run: pnpm --filter @personal-profile/server build
 
@@ -151,5 +154,6 @@ jobs:
           fi
           curl -sf http://localhost:3001/api/health > /dev/null
           curl -sf http://localhost:3001/api/profile > /dev/null
-          echo "Smoke test passed: /api/health & /api/profile"
+          curl -sf http://localhost:3001/api/auth/me | grep -q '"authenticated":false'
+          echo "Smoke test passed: /api/health & /api/profile & /api/auth/me"
           kill $SERVER_PID

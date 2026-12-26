@@ -1,9 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 
-/** 导航锚点定义：与页面各区块 id 一一对应 */
+/** 导航锚点定义：与页面各区块 id 一一对应（首页即页面顶部，由左上角品牌按钮负责回到顶部） */
 const NAV_ITEMS = [
-  { id: 'hero', label: '首页' },
   { id: 'basic-info', label: '基本信息' },
   { id: 'skills', label: '技能' },
   { id: 'experience', label: '经验' },
@@ -34,14 +33,14 @@ const menuItemVariants = {
  * - 移动端收纳为可展开菜单（三线汉堡 ↔ 叉号形变按钮 + 悬浮玻璃卡片面板）
  */
 const Header = () => {
-  const [activeId, setActiveId] = useState('hero');
+  const [activeId, setActiveId] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
 
   // 滚动高亮：监听滚动，取当前视口顶部最近的区块（setState 在事件回调中调用，非 effect 同步路径）
   useEffect(() => {
     const onScroll = () => {
       const offset = 120; // 导航高度 + 余量
-      let current = NAV_ITEMS[0]!.id;
+      let current = '';
       for (const item of NAV_ITEMS) {
         const el = document.getElementById(item.id);
         if (el && el.getBoundingClientRect().top <= offset) {

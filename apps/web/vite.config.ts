@@ -31,6 +31,10 @@ export default defineConfig({
       },
     },
   },
+  // 共享包产物为 CJS，显式纳入预构建以便开发环境按 ESM 消费其运行时常量
+  optimizeDeps: {
+    include: ['@personal-profile/shared'],
+  },
   build: {
     rollupOptions: {
       output: {

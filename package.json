@@ -12,6 +12,7 @@
     "preview": "pnpm --filter @personal-profile/web preview",
     "prepare": "husky",
     "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @personal-profile/server test",
     "lint": "eslint .",
     "lint:style": "stylelint \"apps/web/src/**/*.css\"",
     "format": "prettier --write .",

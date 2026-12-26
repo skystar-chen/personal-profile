@@ -12,4 +12,11 @@ docs
 openspec
 apps/web/src
 apps/web/public
+apps/web/dist
 apps/server/.env
+.env
+**/.env
+**/.env.*
+apps/server/data
+*.log
+.DS_Store
