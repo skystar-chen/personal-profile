@@ -137,7 +137,7 @@ Embedding 客户端 SHALL 调用 `OLLAMA_BASE_URL` 的 `/api/embed` 接口，模
 
 ### Requirement: 轻量 GraphRAG 实体关系图
 
-切片生成后 SHALL 调用 DeepSeek JSON 模式抽取实体与关系并写入 `graph_node` 与 `graph_edge`，节点 MUST 包含名称、规范化名称、类型、别名与摘要，边 MUST 包含起点、终点、关系类型、描述、来源 `chunk_id` 与 `visibility`；同名实体与别名 SHALL 归并到同一节点；检索时 SHALL 先从查询中匹配种子实体，再沿 `graph_edge` 展开 1 至 2 跳子图，将三元组与来源切片证据注入上下文；游客检索 MUST 只遍历 `visibility=public` 的节点与边；抽取失败 MUST 通过 `ingest_job` 重试。
+切片生成后 SHALL 调用 DeepSeek JSON 模式抽取实体与关系并写入 `graph_node` 与 `graph_edge`，节点 MUST 包含名称、规范化名称、类型、别名与摘要，边 MUST 包含起点、终点、关系类型、描述、来源 `chunk_id` 与 `visibility`；同名实体与别名 SHALL 归并到同一节点；单次抽取 SHALL 约束输出规模，实体最多 10 个、关系最多 10 条、每个实体别名最多 2 个、实体摘要与关系描述各不超过 40 字；检索时 SHALL 先从查询中匹配种子实体，再沿 `graph_edge` 展开 1 至 2 跳子图，将三元组与来源切片证据注入上下文；游客检索 MUST 只遍历 `visibility=public` 的节点与边；单个切片抽取失败 MUST 记录警告并继续处理其余切片；全部切片抽取失败时 MUST 通过 `ingest_job` 重试；至少一个切片抽取成功且存在失败切片时 SHALL 将来源标记为 `ready` 并记录失败切片标识。
 
 #### Scenario: 抽取并写入图谱
 
@@ -158,6 +158,17 @@ Embedding 客户端 SHALL 调用 `OLLAMA_BASE_URL` 的 `/api/embed` 接口，模
 
 - **WHEN** DeepSeek 返回内容不是合法 JSON 或请求失败
 - **THEN** `graph` 任务按退避策略重试，不删除原始 `memory_source` 与切片
+
+#### Scenario: 单个切片失败不影响其余切片
+
+- **WHEN** 某来源包含 2 个待抽取切片，第 1 个切片抽取失败而第 2 个切片抽取成功
+- **THEN** 第 2 个切片的实体与关系写入 `graph_node` 与 `graph_edge`，任务标记为成功，来源 `ingest_status` 更新为 `ready`，日志记录失败切片标识
+- **AND** 第 1 个切片不写入部分节点或关系边
+
+#### Scenario: 全部切片失败才重试任务
+
+- **WHEN** 某来源的全部待抽取切片均抽取失败
+- **THEN** `graph` 任务按既有退避策略重试，来源 `ingest_status` 不更新为 `ready`
 
 ### Requirement: LLM Wiki 每周增量编译
 
@@ -235,3 +246,27 @@ server SHALL 通过环境变量 `DEEPSEEK_API_KEY`、`DEEPSEEK_BASE_URL`、`DEEP
 
 - **WHEN** 游客对话触发向量、FTS5、图谱与 Wiki 四类检索
 - **THEN** 四类查询均携带 `visibility=public` 条件，返回结果中不存在 `visibility=owner` 的记录
+
+### Requirement: JSON 类模型输出截断检测与重试
+
+DeepSeek JSON 类调用 SHALL 读取响应 `choices[0].finish_reason`；当 `finish_reason` 为 `length` 或返回内容不是合法 JSON 时，MUST 在同一调用内提升 `max_tokens` 有限重试：起始值为调用方传入的 `maxTokens`（未传为 2000），每次翻倍且不超过 8000，最多 3 次尝试；仍失败时 MUST 抛出包含截断或非法 JSON 原因的明确错误，不得将截断文本交给业务层解析；非 JSON 调用与网络错误重试策略保持既有行为。
+
+#### Scenario: 截断后提升预算重试成功
+
+- **WHEN** 首次请求 `max_tokens` 为 2000 且响应 `finish_reason=length`
+- **THEN** 客户端以 `max_tokens=4000` 再次请求，响应为完整合法 JSON 时返回解析结果，不抛出错误
+
+#### Scenario: 非法 JSON 有限重试
+
+- **WHEN** 首次响应 `finish_reason=stop` 但正文不是合法 JSON，第二次响应为合法 JSON
+- **THEN** 客户端提升 `max_tokens` 重试一次并返回解析结果
+
+#### Scenario: 重试耗尽抛出明确错误
+
+- **WHEN** 连续 3 次响应均为截断或非法 JSON
+- **THEN** 客户端抛出包含「输出被截断」或「非法 JSON」字样的错误，调用方不写入图谱节点与关系边
+
+#### Scenario: 截断响应不触发内层网络重试
+
+- **WHEN** 首次请求响应 `finish_reason=length`
+- **THEN** 客户端不在相同 `max_tokens` 下重复请求，直接提升预算重试

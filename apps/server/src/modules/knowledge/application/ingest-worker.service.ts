@@ -29,6 +29,8 @@ const POLL_INTERVAL_MS = 3000;
 const MAX_ATTEMPTS = 5;
 const CHUNK_SIZE = 500;
 const CHUNK_OVERLAP = 80;
+const GRAPH_MAX_TOKENS = 4000;
+const GRAPH_TIMEOUT_MS = 90000;
 
 interface GraphExtraction {
   entities?: Array<{ name?: unknown; type?: unknown; aliases?: unknown; summary?: unknown }>;
@@ -43,7 +45,7 @@ interface GraphExtraction {
 
 const GRAPH_SYSTEM_PROMPT = `你是知识图谱抽取器。从给定文本中抽取与陈星星有关的实体与关系。
 只输出 JSON：{"entities":[{"name":"实体名","type":"person|company|project|school|skill|place|event|interest|organization|other","aliases":["别名"],"summary":"一句话摘要"}],"relations":[{"from":"起点实体名","to":"终点实体名","type":"关系类型","description":"关系说明","confidence":0.8}]}
-实体名必须使用原文中的名称；没有可抽取内容时返回 {"entities":[],"relations":[]}。不要输出其他内容。`;
+要求：实体最多 10 个，关系最多 10 条；每个实体的别名最多 2 个；实体摘要与关系描述各不超过 40 字；实体名必须使用原文中的名称；没有可抽取内容时返回 {"entities":[],"relations":[]}。不要输出其他内容。`;
 
 /** 入库队列工作线程：执行 chunk、embed、graph 任务并按退避策略重试 */
 @Injectable()
@@ -312,24 +314,50 @@ export class IngestWorkerService implements OnModuleInit, OnModuleDestroy {
     if (chunks.length === 0) {
       return;
     }
+    const failedChunks: Array<{ id: string; message: string }> = [];
+    let successCount = 0;
     for (const chunk of chunks) {
-      await this.extractGraphForChunk(chunk);
+      try {
+        await this.extractGraphForChunk(chunk);
+        successCount += 1;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'unknown';
+        failedChunks.push({ id: chunk.id, message });
+        console.warn(`[ingest-worker] 切片 ${chunk.id} 图谱抽取失败，继续处理其余切片：${message}`);
+      }
+    }
+    if (successCount === 0) {
+      throw new Error(
+        `全部切片图谱抽取失败（共 ${chunks.length} 个，首个错误：${failedChunks[0]?.message ?? 'unknown'}）`
+      );
+    }
+    if (failedChunks.length > 0) {
+      console.warn(
+        `[ingest-worker] 图谱抽取部分完成：成功 ${successCount}/${chunks.length}，失败切片：${failedChunks
+          .map((item) => item.id)
+          .join('、')}`
+      );
     }
     this.repo.updateMemorySource(source.id, { ingestStatus: 'ready' }, SYSTEM_ACTOR);
   }
 
   private async extractGraphForChunk(chunk: KnowledgeChunkRecord): Promise<void> {
-    let raw: GraphExtraction;
+    let raw: unknown;
     try {
-      raw = await this.deepseek.completeJson<GraphExtraction>(
+      raw = await this.deepseek.completeJson<unknown>(
         GRAPH_SYSTEM_PROMPT,
-        chunk.content.slice(0, 2500)
+        chunk.content.slice(0, 2500),
+        { maxTokens: GRAPH_MAX_TOKENS, timeoutMs: GRAPH_TIMEOUT_MS }
       );
     } catch (error) {
       throw new Error(`图谱抽取失败：${error instanceof Error ? error.message : 'unknown'}`);
     }
-    const entities = Array.isArray(raw.entities) ? raw.entities : [];
-    const relations = Array.isArray(raw.relations) ? raw.relations : [];
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      throw new Error('图谱抽取失败：返回结果不是 JSON 对象');
+    }
+    const extraction = raw as GraphExtraction;
+    const entities = Array.isArray(extraction.entities) ? extraction.entities : [];
+    const relations = Array.isArray(extraction.relations) ? extraction.relations : [];
 
     const nodeByNormalized = new Map<string, { id: string; name: string }>();
     const ensureNode = (
