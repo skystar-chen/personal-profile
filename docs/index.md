@@ -36,6 +36,7 @@
 | MEM-009 | React Hooks lint 禁止 effect 内同步 setState | 1 | 待观察 | `react-hooks/set-state-in-effect` 报错；缓存/loading 状态改渲染期派生，effect 只在异步回调 setState | [查看](memories/MEM-009-react-hooks-no-sync-set-state-in-effect.md) |
 | MEM-010 | ReactMarkdown 内联 components 重挂 | 1 | 待观察 | `components` 每次渲染新建内联组件会卸载重挂，媒体暂停重载/滚动抖动；`useMemo` 稳定映射 + `memo`/`useCallback` | [查看](memories/MEM-010-react-markdown-inline-components-remount-on-rerender.md) |
 | MEM-011 | Node 24 自定义 lookup 需支持 all=true | 1 | 待观察 | `autoSelectFamily` 以 `options.all=true` 调用 lookup 并期待地址数组；只回单地址会报 `ERR_INVALID_IP_ADDRESS: Invalid IP address: undefined`，`fetch_url` 全部失败 | [查看](memories/MEM-011-node24-lookup-all-autoselectfamily.md) |
+| MEM-012 | DeepSeek reasoning 模型 max_tokens 含推理 token | 1 | 待观察 | `deepseek-flash` 的 `max_tokens` 覆盖推理与正文；JSON 调用需检查 `finish_reason=length` 并提升预算有限重试，图谱提示词需限制实体与关系数量 | [查看](memories/MEM-012-deepseek-reasoning-min-tokens-json-truncation.md) |
 
 ## 维护协议（简要）
 

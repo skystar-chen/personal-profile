@@ -163,3 +163,115 @@ describe('DeepSeek 模型优先策略', () => {
     expect(userPrompt).toContain('你喜欢听什么歌？给我放一首');
   });
 });
+
+describe('DeepSeek JSON 输出截断与非法 JSON 重试', () => {
+  interface MockResponseBody {
+    finish_reason: string;
+    content: string;
+  }
+
+  let server: http.Server;
+  let baseUrl = '';
+  const budgets: number[] = [];
+  let queuedResponses: MockResponseBody[] = [];
+  const savedEnv: Record<string, string | undefined> = {};
+
+  beforeAll(async () => {
+    server = http.createServer((req, res) => {
+      let raw = '';
+      req.on('data', (chunk: Buffer) => {
+        raw += chunk.toString();
+      });
+      req.on('end', () => {
+        const body = JSON.parse(raw) as { max_tokens?: number };
+        budgets.push(body.max_tokens ?? 0);
+        const next = queuedResponses.shift() ?? {
+          finish_reason: 'stop',
+          content: '{"ok":true}',
+        };
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(
+          JSON.stringify({
+            choices: [{ finish_reason: next.finish_reason, message: { content: next.content } }],
+          })
+        );
+      });
+    });
+    await new Promise<void>((resolve) => {
+      server.listen(0, '127.0.0.1', () => resolve());
+    });
+    const address = server.address();
+    if (typeof address === 'object' && address) {
+      baseUrl = `http://127.0.0.1:${address.port}`;
+    }
+    savedEnv.DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY;
+    savedEnv.DEEPSEEK_BASE_URL = process.env.DEEPSEEK_BASE_URL;
+    savedEnv.DEEPSEEK_CHAT_MODEL = process.env.DEEPSEEK_CHAT_MODEL;
+    savedEnv.DEEPSEEK_FALLBACK_CHAT_MODEL = process.env.DEEPSEEK_FALLBACK_CHAT_MODEL;
+    process.env.DEEPSEEK_API_KEY = 'test-key';
+    process.env.DEEPSEEK_BASE_URL = baseUrl;
+    delete process.env.DEEPSEEK_CHAT_MODEL;
+    delete process.env.DEEPSEEK_FALLBACK_CHAT_MODEL;
+  });
+
+  afterAll(async () => {
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+    });
+    for (const [key, value] of Object.entries(savedEnv)) {
+      if (value === undefined) {
+        delete process.env[key];
+      } else {
+        process.env[key] = value;
+      }
+    }
+  });
+
+  it('finish_reason=length 时提升 max_tokens 重试并成功返回', async () => {
+    budgets.length = 0;
+    queuedResponses = [
+      { finish_reason: 'length', content: '{"ok":' },
+      { finish_reason: 'stop', content: '{"ok":true}' },
+    ];
+    const client = new DeepSeekClient();
+    const result = await client.completeJson<{ ok: boolean }>('sys', '截断重试');
+    expect(result).toEqual({ ok: true });
+    expect(budgets).toEqual([2000, 4000]);
+  });
+
+  it('首次非法 JSON 时提升 max_tokens 重试成功', async () => {
+    budgets.length = 0;
+    queuedResponses = [
+      { finish_reason: 'stop', content: '{"ok":' },
+      { finish_reason: 'stop', content: '{"ok":true}' },
+    ];
+    const client = new DeepSeekClient();
+    const result = await client.completeJson<{ ok: boolean }>('sys', '非法 JSON');
+    expect(result).toEqual({ ok: true });
+    expect(budgets).toEqual([2000, 4000]);
+  });
+
+  it('连续 3 次截断时抛出包含截断原因的错误', async () => {
+    budgets.length = 0;
+    queuedResponses = [
+      { finish_reason: 'length', content: '' },
+      { finish_reason: 'length', content: '{"ok":' },
+      { finish_reason: 'length', content: '{"ok":' },
+    ];
+    const client = new DeepSeekClient();
+    await expect(client.completeJson('sys', '持续截断')).rejects.toThrow('输出被截断');
+    expect(budgets).toEqual([2000, 4000, 8000]);
+  });
+
+  it('连续 3 次非法 JSON 时抛出包含非法 JSON 原因的错误', async () => {
+    budgets.length = 0;
+    queuedResponses = [
+      { finish_reason: 'stop', content: 'not-json' },
+      { finish_reason: 'stop', content: 'not-json' },
+      { finish_reason: 'stop', content: 'not-json' },
+    ];
+    const client = new DeepSeekClient();
+    await expect(client.completeJson('sys', '持续非法')).rejects.toThrow('非法 JSON');
+    expect(budgets).toEqual([2000, 4000, 8000]);
+  });
+});

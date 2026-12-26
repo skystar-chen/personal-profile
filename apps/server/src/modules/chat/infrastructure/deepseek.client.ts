@@ -43,6 +43,19 @@ export class ToolsUnsupportedError extends Error {
   }
 }
 
+/** JSON 类调用输出被 max_tokens 截断（finish_reason=length） */
+export class AiOutputTruncatedError extends Error {
+  constructor(readonly maxTokens: number) {
+    super(`DeepSeek 输出被截断（finish_reason=length，max_tokens=${maxTokens}）`);
+    this.name = 'AiOutputTruncatedError';
+  }
+}
+
+/** JSON 类调用默认与最大 max_tokens 预算、最多尝试次数 */
+const DEFAULT_JSON_MAX_TOKENS = 2000;
+const MAX_JSON_RETRY_TOKENS = 8000;
+const MAX_JSON_ATTEMPTS = 3;
+
 export interface GuestScopeClassification {
   allowed: boolean;
   sensitive: boolean;
@@ -183,8 +196,37 @@ export class DeepSeekClient {
     userPrompt: string,
     options: { temperature?: number; timeoutMs?: number; maxTokens?: number } = {}
   ): Promise<T> {
-    const content = await this.completeText(systemPrompt, userPrompt, options);
-    return JSON.parse(stripJsonFence(content)) as T;
+    let budget = options.maxTokens ?? DEFAULT_JSON_MAX_TOKENS;
+    let lastError: unknown;
+    for (let attempt = 0; attempt < MAX_JSON_ATTEMPTS; attempt += 1) {
+      try {
+        const content = await this.completeText(systemPrompt, userPrompt, {
+          ...options,
+          maxTokens: budget,
+        });
+        try {
+          return JSON.parse(stripJsonFence(content)) as T;
+        } catch (error) {
+          lastError = new Error(
+            `DeepSeek 返回非法 JSON：${error instanceof Error ? error.message : 'unknown'}`
+          );
+        }
+      } catch (error) {
+        if (!(error instanceof AiOutputTruncatedError)) {
+          throw error;
+        }
+        lastError = error;
+      }
+      const nextBudget = Math.min(budget * 2, MAX_JSON_RETRY_TOKENS);
+      if (attempt === MAX_JSON_ATTEMPTS - 1 || nextBudget <= budget) {
+        break;
+      }
+      console.warn(
+        `[deepseek] JSON 输出截断或非法，提升 max_tokens ${budget} → ${nextBudget} 重试`
+      );
+      budget = nextBudget;
+    }
+    throw lastError instanceof Error ? lastError : new Error('DeepSeek JSON 调用失败');
   }
 
   private async completeText(
@@ -215,7 +257,7 @@ export class DeepSeekClient {
                 { role: 'user', content: userPrompt },
               ],
               temperature: options.temperature ?? 0.1,
-              max_tokens: options.maxTokens ?? 2000,
+              max_tokens: options.maxTokens ?? DEFAULT_JSON_MAX_TOKENS,
               response_format: { type: 'json_object' },
               stream: false,
             }),
@@ -226,9 +268,13 @@ export class DeepSeekClient {
             throw new DeepSeekHttpError(response.status, body);
           }
           const data = (await response.json()) as {
-            choices?: Array<{ message?: { content?: string } }>;
+            choices?: Array<{ finish_reason?: string; message?: { content?: string } }>;
           };
-          const content = data.choices?.[0]?.message?.content;
+          const choice = data.choices?.[0];
+          if (choice?.finish_reason === 'length') {
+            throw new AiOutputTruncatedError(options.maxTokens ?? DEFAULT_JSON_MAX_TOKENS);
+          }
+          const content = choice?.message?.content;
           if (typeof content !== 'string' || !content.trim()) {
             throw new Error('DeepSeek 返回内容为空');
           }
@@ -236,6 +282,9 @@ export class DeepSeekClient {
           return content;
         } catch (error) {
           lastError = error;
+          if (error instanceof AiOutputTruncatedError) {
+            throw error;
+          }
           if (isModelUnavailableError(error)) {
             modelUnavailable = true;
             break;
